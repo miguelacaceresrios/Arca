@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="docs/banner.png" alt="Arca: las apps de tu negocio, en un solo lugar" width="100%">
+  <img src="docs/banner.png" alt="Arca" width="100%">
 </p>
 
 Arca instala, actualiza y abre los programas de tu negocio desde un solo lugar. Funciona con
