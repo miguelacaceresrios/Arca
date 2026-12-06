@@ -1,0 +1,30 @@
+{{define "head"}}<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+{{with .Refresh}}<meta http-equiv="refresh" content="{{.}}">{{end}}
+<title>Arca</title>
+<link rel="icon" href="/static/arca.svg">
+<link rel="stylesheet" href="/static/arca.css">
+<script src="/static/arca.js" defer></script>
+</head>
+<body data-t="{{.Token}}" class="p-{{.Page}}">
+<header class="top">
+  <a class="brand" href="/"><img src="/static/arca.svg" alt="" width="30" height="30"><strong>Arca</strong></a>
+  <nav>
+    <a href="/" {{if eq .Page "apps"}}class="on" aria-current="page"{{end}}>Apps</a>
+    <a href="/codigos" {{if eq .Page "codigos"}}class="on" aria-current="page"{{end}}>Códigos</a>
+  </nav>
+  <span class="ver">v{{.Version}}</span>
+</header>
+{{if .DevKey}}<div class="dev"><b>Desarrollo</b> · cualquiera con el código fuente puede emitir códigos para esta versión. No es para vender.</div>{{end}}
+{{end}}
+
+{{define "flash"}}{{with .Flash}}<div class="flash {{.Kind}}" role="status"><span class="dot"></span>{{.Msg}}</div>{{end}}{{end}}
+
+{{define "foot"}}
+<footer><img src="/static/arca.svg" alt="" width="16" height="16"> Arca {{.Version}} · Isometrical Digital Solutions</footer>
+</body>
+</html>{{end}}
+

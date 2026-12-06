@@ -1,0 +1,9 @@
+{{define "updating"}}{{template "head" .}}
+<main class="narrow updating" data-wait="{{.From}}">
+  <img class="sail" src="/static/arca.svg" alt="" width="96" height="96">
+  <h1>Actualizando Arca a la versión {{.To}}</h1>
+  <p class="lead">La nueva versión ya se bajó y se verificó. Arca se está reiniciando: esta ventana se recarga sola en unos segundos.</p>
+  <p class="muted small" id="estado"><span class="spin" aria-hidden="true"></span> Esperando a Arca {{.To}}…</p>
+  <p class="muted small">Si algo falla, Arca vuelve solo a la versión {{.From}}.</p>
+</main>
+{{template "foot" .}}{{end}}

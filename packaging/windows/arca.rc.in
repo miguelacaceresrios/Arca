@@ -1,0 +1,32 @@
+#pragma code_page(65001)
+
+1 ICON "arca.ico"
+
+1 VERSIONINFO
+FILEVERSION @V1@,@V2@,@V3@,0
+PRODUCTVERSION @V1@,@V2@,@V3@,0
+FILEFLAGSMASK 0x3fL
+FILEFLAGS 0x0L
+FILEOS 0x40004L
+FILETYPE 0x1L
+FILESUBTYPE 0x0L
+BEGIN
+  BLOCK "StringFileInfo"
+  BEGIN
+    BLOCK "240A04B0"
+    BEGIN
+      VALUE "CompanyName", "Isometrical Digital Solutions"
+      VALUE "FileDescription", "Arca — instala y abre las apps de Isometrical"
+      VALUE "FileVersion", "@VERSION@"
+      VALUE "InternalName", "arca"
+      VALUE "OriginalFilename", "arca.exe"
+      VALUE "ProductName", "Arca"
+      VALUE "ProductVersion", "@VERSION@"
+      VALUE "LegalCopyright", "© 2026 Miguel Angel Caceres Rios. Todos los derechos reservados."
+    END
+  END
+  BLOCK "VarFileInfo"
+  BEGIN
+    VALUE "Translation", 0x240A, 1200
+  END
+END

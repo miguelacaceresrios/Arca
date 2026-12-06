@@ -1,0 +1,29 @@
+# Al crear una etiqueta v1.2.3 compila arca.exe y arca-lic con la llave pública de venta y los
+# publica en un release. Requiere el secreto ARCA_PUBKEY (arca-lic publica -llave <tu llave>).
+#
+# El catálogo NO se firma aquí: la llave privada nunca va a GitHub. Se firma en tu equipo con
+# arca-lic catalogo y se suben catalogo.json, catalogo.sig y los .zip al release "catalogo".
+name: release
+on:
+  push:
+    tags: ["v*"]
+permissions:
+  contents: write
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with:
+          go-version: "1.24"
+      - run: sudo apt-get install -y binutils-mingw-w64-x86-64
+      - run: go test ./...
+      - name: Compilar
+        env:
+          ARCA_PUBKEY: ${{ secrets.ARCA_PUBKEY }}
+        run: scripts/build.sh "${GITHUB_REF_NAME#v}"
+      - name: Publicar
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release create "$GITHUB_REF_NAME" dist/arca.exe dist/arca-lic.exe dist/arca-lic dist/SHA256SUMS.txt --title "Arca $GITHUB_REF_NAME" --notes "Arca ${GITHUB_REF_NAME#v}"

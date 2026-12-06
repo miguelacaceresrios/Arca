@@ -1,0 +1,30 @@
+{
+  "v": 1,
+  "apps": [
+    {
+      "id": "atta-ferreteria",
+      "nombre": "Atta Ferretería",
+      "animal": "Hormiga arriera",
+      "descripcion": "Punto de venta para ferreterías: ventas fraccionadas, inventario, cotizaciones, fiado y cartera.",
+      "pago": true,
+      "version": "0.1.0",
+      "notas": "Primera versión en Arca.",
+      "argumentos": ["-datos", "{datos}", "-edicion", "ferreteria", "-licencias", "{licencias}"],
+      "paquetes": {
+        "windows-amd64": { "archivo": "atta-0.1.0-windows-amd64.zip", "ejecutable": "atta.exe" }
+      }
+    },
+    {
+      "id": "atta-compraventa",
+      "nombre": "Atta Compraventa",
+      "animal": "Hormiga arriera",
+      "descripcion": "Contratos de retroventa, compra y venta de oro, vitrina y libro para el reporte UIAF.",
+      "pago": true,
+      "version": "0.1.0",
+      "argumentos": ["-datos", "{datos}", "-edicion", "compraventa", "-licencias", "{licencias}"],
+      "paquetes": {
+        "windows-amd64": { "archivo": "atta-0.1.0-windows-amd64.zip", "ejecutable": "atta.exe" }
+      }
+    }
+  ]
+}

@@ -1,0 +1,206 @@
+// Package catalog define el catálogo de apps que Arca puede instalar: un JSON firmado con la
+// llave del vendedor, que dice qué hay, qué versión es la última y el SHA-256 de cada paquete.
+// La firma cubre los hashes, así que un paquete alterado (en internet o en una USB) se rechaza.
+package catalog
+
+import (
+	"crypto/ed25519"
+	"encoding/base64"
+	"encoding/json"
+	"errors"
+	"fmt"
+	"path"
+	"regexp"
+	"runtime"
+	"strconv"
+	"strings"
+)
+
+// File y SigFile son los nombres del catálogo y de su firma, en internet y en la USB.
+const (
+	File    = "catalogo.json"
+	SigFile = "catalogo.sig"
+	// USBDir es la carpeta que Arca busca en la raíz de cada unidad.
+	USBDir = "ArcaPaquetes"
+)
+
+// domain separa las firmas de catálogo de las de los códigos: una nunca vale como la otra.
+const domain = "arca|catalogo|v1\x00"
+
+// MaxCatalog es el tamaño máximo aceptado del catálogo.
+const MaxCatalog = 1 << 20
+
+// MaxPackage es el tamaño máximo de un paquete.
+const MaxPackage = 2 << 30
+
+// Catalog es el contenido de catalogo.json.
+type Catalog struct {
+	V         int    `json:"v"`
+	Published string `json:"publicado"`
+	Apps      []App  `json:"apps"`
+}
+
+// App es una app del catálogo.
+type App struct {
+	ID          string             `json:"id"`
+	Name        string             `json:"nombre"`
+	Animal      string             `json:"animal,omitempty"`
+	Description string             `json:"descripcion"`
+	Paid        bool               `json:"pago"`
+	Version     string             `json:"version"`
+	Notes       string             `json:"notas,omitempty"`
+	Args        []string           `json:"argumentos,omitempty"`
+	Packages    map[string]Package `json:"paquetes"`
+}
+
+// Package es el archivo .zip de una app para una plataforma.
+type Package struct {
+	File   string `json:"archivo"`       // nombre del .zip junto al catálogo
+	URL    string `json:"url,omitempty"` // dirección https absoluta (si no está junto al catálogo)
+	SHA256 string `json:"sha256"`
+	Size   int64  `json:"tamano"`
+	Exec   string `json:"ejecutable"` // ruta del programa dentro del .zip, con /
+}
+
+// Platform es la clave de paquete del equipo actual: "windows-amd64", "linux-amd64"...
+func Platform() string { return runtime.GOOS + "-" + runtime.GOARCH }
+
+// Package devuelve el paquete de la app para esta plataforma.
+func (a App) Package() (Package, bool) {
+	p, ok := a.Packages[Platform()]
+	return p, ok
+}
+
+// Find busca una app por identificador.
+func (c *Catalog) Find(id string) (App, bool) {
+	for _, a := range c.Apps {
+		if a.ID == id {
+			return a, true
+		}
+	}
+	return App{}, false
+}
+
+var (
+	idRe      = regexp.MustCompile(`^[a-z0-9]+(-[a-z0-9]+)*$`)
+	versionRe = regexp.MustCompile(`^\d{1,6}(\.\d{1,6}){0,3}$`)
+	fileRe    = regexp.MustCompile(`^[A-Za-z0-9][A-Za-z0-9._-]{0,120}\.zip$`)
+	hashRe    = regexp.MustCompile(`^[0-9a-f]{64}$`)
+	// Marcadores permitidos en los argumentos; Arca los reemplaza al abrir la app.
+	placeholderRe = regexp.MustCompile(`\{[^}]*\}`)
+)
+
+// Placeholders que entiende Arca en los argumentos de una app.
+const (
+	PhData     = "{datos}"     // carpeta de datos propia de la app
+	PhLicenses = "{licencias}" // archivo de códigos del equipo
+	PhApp      = "{app}"       // carpeta donde está instalada
+)
+
+// Validate revisa que el catálogo esté bien formado. Se llama al firmar y al cargar, así un
+// catálogo firmado por error con datos raros tampoco se usa.
+func (c *Catalog) Validate() error {
+	if c.V != 1 {
+		return fmt.Errorf("versión de catálogo no soportada: %d", c.V)
+	}
+	seen := map[string]bool{}
+	for _, a := range c.Apps {
+		if !idRe.MatchString(a.ID) || len(a.ID) > 40 {
+			return fmt.Errorf("identificador de app inválido: %q", a.ID)
+		}
+		if seen[a.ID] {
+			return fmt.Errorf("app repetida: %s", a.ID)
+		}
+		seen[a.ID] = true
+		if strings.TrimSpace(a.Name) == "" || len(a.Name) > 80 || len(a.Description) > 600 || len(a.Notes) > 2000 {
+			return fmt.Errorf("%s: nombre o textos inválidos", a.ID)
+		}
+		if !versionRe.MatchString(a.Version) {
+			return fmt.Errorf("%s: versión inválida %q (usa números: 1.2.3)", a.ID, a.Version)
+		}
+		for _, arg := range a.Args {
+			for _, ph := range placeholderRe.FindAllString(arg, -1) {
+				if ph != PhData && ph != PhLicenses && ph != PhApp {
+					return fmt.Errorf("%s: marcador desconocido %s en los argumentos", a.ID, ph)
+				}
+			}
+		}
+		if len(a.Packages) == 0 {
+			return fmt.Errorf("%s: no tiene paquetes", a.ID)
+		}
+		for plat, p := range a.Packages {
+			if err := p.validate(); err != nil {
+				return fmt.Errorf("%s (%s): %w", a.ID, plat, err)
+			}
+		}
+	}
+	return nil
+}
+
+func (p Package) validate() error {
+	if !fileRe.MatchString(p.File) {
+		return fmt.Errorf("nombre de archivo inválido %q", p.File)
+	}
+	if p.URL != "" && !strings.HasPrefix(p.URL, "https://") {
+		return errors.New("la url del paquete debe ser https")
+	}
+	if !hashRe.MatchString(p.SHA256) {
+		return errors.New("sha256 inválido")
+	}
+	if p.Size <= 0 || p.Size > MaxPackage {
+		return errors.New("tamaño inválido")
+	}
+	clean := path.Clean(p.Exec)
+	if p.Exec == "" || clean != p.Exec || strings.HasPrefix(clean, "/") || strings.HasPrefix(clean, "../") ||
+		clean == ".." || strings.Contains(p.Exec, `\`) || strings.Contains(p.Exec, ":") {
+		return fmt.Errorf("ruta del ejecutable inválida %q", p.Exec)
+	}
+	return nil
+}
+
+// Sign firma el JSON del catálogo; devuelve la firma en base64 para catalogo.sig.
+func Sign(priv ed25519.PrivateKey, data []byte) string {
+	return base64.StdEncoding.EncodeToString(ed25519.Sign(priv, append([]byte(domain), data...)))
+}
+
+// Parse verifica la firma y decodifica el catálogo.
+func Parse(pub ed25519.PublicKey, data, sig []byte) (*Catalog, error) {
+	if len(data) > MaxCatalog {
+		return nil, errors.New("el catálogo es demasiado grande")
+	}
+	raw, err := base64.StdEncoding.DecodeString(strings.TrimSpace(string(sig)))
+	if err != nil || !ed25519.Verify(pub, append([]byte(domain), data...), raw) {
+		return nil, errors.New("el catálogo no tiene una firma válida del vendedor")
+	}
+	// Campos desconocidos se ignoran: un catálogo nuevo sigue sirviendo a un Arca viejo. Los
+	// cambios incompatibles suben V.
+	var c Catalog
+	if err := json.Unmarshal(data, &c); err != nil {
+		return nil, fmt.Errorf("el catálogo está dañado: %w", err)
+	}
+	if err := c.Validate(); err != nil {
+		return nil, err
+	}
+	return &c, nil
+}
+
+// CompareVersions devuelve -1, 0 o 1 comparando "1.2.10" con "1.2.9" número por número.
+func CompareVersions(a, b string) int {
+	pa, pb := strings.Split(a, "."), strings.Split(b, ".")
+	for i := 0; i < max(len(pa), len(pb)); i++ {
+		var x, y int
+		if i < len(pa) {
+			x, _ = strconv.Atoi(pa[i])
+		}
+		if i < len(pb) {
+			y, _ = strconv.Atoi(pb[i])
+		}
+		if x != y {
+			if x < y {
+				return -1
+			}
+			return 1
+		}
+	}
+	return 0
+}

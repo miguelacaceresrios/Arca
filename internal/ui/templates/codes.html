@@ -1,0 +1,32 @@
+{{define "codes"}}{{template "head" .}}
+<main class="narrow">
+{{template "flash" .}}
+<h1>Códigos de este equipo</h1>
+<p>Para comprar, dicta este código al vendedor. Él te manda un código que empieza por <b class="mono">ARCA1.</b> y dice qué apps quedan habilitadas en este equipo.</p>
+<div class="machine-big mono" aria-label="Código de este equipo">{{.Machine}}</div>
+
+<form method="post" action="/codigos" class="box">
+  <input type="hidden" name="t" value="{{.Token}}">
+  <label for="codigo"><b>Pegar el código</b></label>
+  {{with .Error}}<p class="error">{{.}}</p>{{end}}
+  <textarea id="codigo" name="codigo" rows="4" class="mono" placeholder="ARCA1.…" required spellcheck="false" autofocus>{{.Code}}</textarea>
+  <p class="muted small">Si llegó partido en varias líneas por WhatsApp, pégalo así; Arca lo une.</p>
+  <button class="btn primary">Activar</button>
+</form>
+
+{{if .Valid}}
+<h2>Activos</h2>
+<table class="list">
+  <thead><tr><th>Cliente</th><th>Apps</th><th>Vence</th><th>Código</th></tr></thead>
+  <tbody>
+  {{range .Valid}}<tr><td>{{.Customer}}{{with .NIT}}<br><small class="muted">NIT {{.}}</small>{{end}}</td><td>{{range $i, $a := .Apps}}{{if $i}}, {{end}}{{with index $.Names $a}}{{.}}{{else}}{{$a}}{{end}}{{end}}</td><td>{{if .Expires}}{{.Expires}}{{else}}No vence{{end}}</td><td class="mono small">{{.ID}}</td></tr>{{end}}
+  </tbody>
+</table>
+{{end}}
+{{if .Invalid}}
+<h2>Guardados que no sirven en este equipo</h2>
+<ul class="muted small">{{range .Invalid}}<li>{{.}}</li>{{end}}</ul>
+{{end}}
+<p><a href="/">← Volver a las apps</a></p>
+</main>
+{{template "foot" .}}{{end}}

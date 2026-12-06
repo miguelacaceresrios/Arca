@@ -1,0 +1,17 @@
+# Compilados
+/dist/
+*.exe
+!packaging/**/*.exe
+
+# Recursos de Windows generados por scripts/build.sh (se versiona el de cmd/arca para que el
+# .exe salga con ícono aunque se compile en Windows sin windres)
+packaging/windows/arca.rc
+cmd/arca-lic/rsrc_windows_amd64.syso
+
+# Llaves privadas de licencias: NUNCA al repositorio (la de desarrollo sí, a propósito).
+*.key
+!dev/licencia-dev.key
+licencias-emitidas.csv
+
+# Paquetes y catálogos generados
+/paquetes/

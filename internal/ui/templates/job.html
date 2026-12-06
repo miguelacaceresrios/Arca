@@ -1,0 +1,17 @@
+{{define "job"}}{{template "head" .}}
+<main class="narrow">
+{{template "flash" .}}
+{{$j := .Job}}
+<h1>{{if $j.Finished}}No se pudo instalar {{$j.Name}}{{else}}Instalando {{$j.Name}} {{$j.Version}}{{end}}</h1>
+<p class="muted">Desde: {{$j.Source}}</p>
+{{if $j.Finished}}
+  <p class="error">{{$j.Err}}</p>
+  <p>La versión que tenías (si tenías una) sigue igual. Puedes intentar de nuevo o usar la memoria USB de paquetes.</p>
+  <form method="post" action="/tarea/{{.ID}}/cancelar"><input type="hidden" name="t" value="{{.Token}}"><button class="btn">Volver</button></form>
+{{else}}
+  <div class="progress big"><progress max="100" value="{{pct $j.Done $j.Total}}"></progress><em>{{pct $j.Done $j.Total}}% · {{mb $j.Done}} de {{mb $j.Total}}</em></div>
+  <p class="muted small">Se verifica cada byte contra la firma del vendedor antes de instalar. Puedes seguir usando tus otras apps.</p>
+  <form method="post" action="/tarea/{{.ID}}/cancelar"><input type="hidden" name="t" value="{{.Token}}"><button class="btn ghost">Cancelar</button></form>
+{{end}}
+</main>
+{{template "foot" .}}{{end}}
