@@ -15,3 +15,6 @@ licencias-emitidas.csv
 
 # Paquetes y catálogos generados
 /paquetes/
+
+# Documentación técnica: solo local, no va al repositorio público
+/docs/DESARROLLO.md
