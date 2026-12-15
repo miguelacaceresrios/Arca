@@ -139,3 +139,29 @@ func TestHTTP(t *testing.T) {
 		t.Fatal("404")
 	}
 }
+
+func TestContactAndBusinessFields(t *testing.T) {
+	base := func() catalog.Catalog {
+		return catalog.Catalog{V: 1, Apps: []catalog.App{{ID: "atta-drogueria", Name: "Atta Droguería", Version: "1.0.0", Icon: "drogueria",
+			Business: "Droguerías", Features: []string{"Lotes con vencimiento"},
+			Packages: map[string]catalog.Package{"windows-amd64": {File: "a.zip", SHA256: strings.Repeat("a", 64), Size: 10, Exec: "a.exe"}}}}}
+	}
+	c := base()
+	c.Contact = &catalog.Contact{Name: "Isometrical", WhatsApp: "573001234567", Email: "ventas@ejemplo.com", Payment: "Transferencia o Nequi."}
+	if err := c.Validate(); err != nil {
+		t.Fatalf("válido: %v", err)
+	}
+	for name, mut := range map[string]func(*catalog.Catalog){
+		"whatsapp con +":    func(c *catalog.Catalog) { c.Contact = &catalog.Contact{WhatsApp: "+57 300"} },
+		"correo sin arroba": func(c *catalog.Catalog) { c.Contact = &catalog.Contact{Email: "ventas"} },
+		"ícono desconocido": func(c *catalog.Catalog) { c.Apps[0].Icon = "nave" },
+		"cinco puntos":      func(c *catalog.Catalog) { c.Apps[0].Features = []string{"a", "b", "c", "d", "e"} },
+		"punto vacío":       func(c *catalog.Catalog) { c.Apps[0].Features = []string{" "} },
+	} {
+		c := base()
+		mut(&c)
+		if err := c.Validate(); err == nil {
+			t.Errorf("%s: debía fallar", name)
+		}
+	}
+}

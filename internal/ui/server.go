@@ -16,6 +16,7 @@ import (
 	"log/slog"
 	"net"
 	"net/http"
+	"net/url"
 	"os/exec"
 	"path/filepath"
 	"sort"
@@ -72,6 +73,7 @@ type Server struct {
 
 	mu        sync.Mutex
 	offers    map[string]offer
+	contact   *catalog.Contact // cómo comprar, del catálogo más reciente que lo traiga
 	sources   []sourceStatus
 	extraDir  string // carpeta elegida a mano
 	scanning  bool
@@ -176,6 +178,8 @@ var funcs = template.FuncMap{
 		}
 		return strings.ToUpper(string(r[0])) + strings.ToLower(string(r[1]))
 	},
+	"seq": func(n int) []int { return make([]int, n) },
+	"idx": func(i int) string { return fmt.Sprintf("%02d", i+1) },
 	"dict": func(kv ...any) map[string]any {
 		m := map[string]any{}
 		for i := 0; i+1 < len(kv); i += 2 {
@@ -201,6 +205,23 @@ var funcs = template.FuncMap{
 		}
 		return int(done * 100 / total)
 	},
+	// wa arma el enlace de WhatsApp con el mensaje listo: qué app quiere y el código del equipo,
+	// que es lo que el vendedor necesita para emitir el código.
+	"wa": func(number, app, machine string) string {
+		msg := "Hola, quiero adquirir un programa de Isometrical."
+		if app != "" {
+			msg = "Hola, quiero adquirir " + app + "."
+		}
+		msg += " El código de mi equipo es " + machine + "."
+		return "https://wa.me/" + number + "?text=" + url.QueryEscape(msg)
+	},
+	"mailto": func(addr, app, machine string) string {
+		subject := "Quiero adquirir un programa de Isometrical"
+		if app != "" {
+			subject = "Quiero adquirir " + app
+		}
+		return "mailto:" + addr + "?subject=" + url.PathEscape(subject) + "&body=" + url.PathEscape("Código de mi equipo: "+machine)
+	},
 	"hue": func(id string) int { // color estable por app para el ícono
 		h := 0
 		for _, r := range id {
@@ -222,6 +243,7 @@ func (s *Server) routes() {
 	})
 	s.mux.HandleFunc("GET /{$}", s.home)
 	s.mux.HandleFunc("GET /codigos", s.codesPage)
+	s.mux.HandleFunc("GET /ajustes", s.settingsPage)
 	s.mux.HandleFunc("POST /codigos", s.codesAdd)
 	s.mux.HandleFunc("POST /buscar", s.rescan)
 	s.mux.HandleFunc("POST /carpeta", s.chooseDir)
@@ -366,6 +388,8 @@ func (s *Server) Refresh(ctx context.Context) {
 	wg.Wait()
 
 	offers := map[string]offer{}
+	var contact *catalog.Contact
+	var contactFrom string
 	var status []sourceStatus
 	for _, r := range results {
 		st := sourceStatus{Name: r.src.Name()}
@@ -373,6 +397,9 @@ func (s *Server) Refresh(ctx context.Context) {
 			st.Err = r.err.Error()
 			s.log.Warn("fuente sin catálogo", "fuente", st.Name, "error", r.err)
 		} else {
+			if r.cat.Contact != nil && (contact == nil || r.cat.Published > contactFrom) {
+				contact, contactFrom = r.cat.Contact, r.cat.Published
+			}
 			for _, a := range r.cat.Apps {
 				if _, ok := a.Package(); !ok {
 					continue
@@ -393,6 +420,9 @@ func (s *Server) Refresh(ctx context.Context) {
 	}
 	s.mu.Lock()
 	s.offers, s.sources, s.scanning, s.scannedAt = offers, status, false, s.cfg.Now()
+	if contact != nil {
+		s.contact = contact
+	}
 	s.mu.Unlock()
 }
 
@@ -406,6 +436,22 @@ type card struct {
 	Source                               string
 	Job                                  *jobView
 	ExpiresOn                            string
+	Business, Icon                       string
+	Features                             []string
+}
+
+// iconFor elige el dibujo de la app: el que diga el catálogo o, si no dice, el del final de su
+// identificador (atta-ferreteria → ferreteria).
+func iconFor(a catalog.App) string {
+	if a.Icon != "" {
+		return a.Icon
+	}
+	for _, ic := range catalog.Icons {
+		if strings.HasSuffix(a.ID, "-"+ic) || a.ID == ic {
+			return ic
+		}
+	}
+	return "app"
 }
 
 func (s *Server) cards() ([]card, []card, error) {
@@ -436,6 +482,7 @@ func (s *Server) cards() ([]card, []card, error) {
 		c.Name, c.Animal, c.Description, c.Notes, c.Paid = o.App.Name, o.App.Animal, o.App.Description, o.App.Notes, o.App.Paid
 		c.Available, c.OfferVersion, c.Size, c.Source = true, o.App.Version, p.Size, o.Src.Name()
 		c.Update = c.Installed && catalog.CompareVersions(o.App.Version, c.InstalledVersion) > 0
+		c.Business, c.Icon, c.Features = o.App.Business, iconFor(o.App), o.App.Features
 	}
 	var mine, other []card
 	for id, c := range byID {
@@ -474,7 +521,7 @@ func (s *Server) home(w http.ResponseWriter, r *http.Request) {
 	}
 	s.mu.Lock()
 	data := map[string]any{"Mine": mine, "Other": other, "Sources": s.sources, "Scanning": s.scanning,
-		"Scanned": !s.scannedAt.IsZero(), "ExtraDir": s.extraDir, "Machine": s.cfg.Machine}
+		"Scanned": !s.scannedAt.IsZero(), "ExtraDir": s.extraDir, "Machine": s.cfg.Machine, "Contact": s.contact}
 	busy := s.scanning || s.scannedAt.IsZero()
 	for _, j := range s.jobs {
 		busy = busy || !j.finished()
@@ -493,14 +540,47 @@ func (s *Server) home(w http.ResponseWriter, r *http.Request) {
 func (s *Server) rescan(w http.ResponseWriter, r *http.Request) {
 	go s.Refresh(context.Background())
 	time.Sleep(150 * time.Millisecond) // que alcance a marcar "buscando"
-	back(w, r, "/")
+	back(w, r, returnTo(r))
+}
+
+// returnTo es a dónde volver después de un formulario que existe en varias páginas.
+func returnTo(r *http.Request) string {
+	if r.FormValue("volver") == "/ajustes" {
+		return "/ajustes"
+	}
+	return "/"
+}
+
+// settingsPage reúne lo que no es comprar ni abrir: de dónde salen los programas, el código del
+// equipo, la carpeta de datos y la versión de Arca.
+func (s *Server) settingsPage(w http.ResponseWriter, r *http.Request) {
+	installed, _ := s.mgr.List()
+	n := 0
+	for id := range installed {
+		if id != selfupdate.ID {
+			n++
+		}
+	}
+	s.mu.Lock()
+	data := map[string]any{"Page": "ajustes", "Sources": s.sources, "Scanning": s.scanning, "Scanned": !s.scannedAt.IsZero(),
+		"ExtraDir": s.extraDir, "Machine": s.cfg.Machine, "Contact": s.contact, "Root": s.cfg.Root, "Installed": n}
+	busy := s.scanning || s.scannedAt.IsZero()
+	s.mu.Unlock()
+	if busy {
+		data["Refresh"] = 2
+	}
+	if o, ok := s.selfOffer(); ok {
+		p, _ := o.App.Package()
+		data["SelfUpdate"] = map[string]any{"Version": o.App.Version, "Notes": o.App.Notes, "Size": p.Size, "Source": o.Src.Name()}
+	}
+	s.render(w, "settings", data)
 }
 
 func (s *Server) chooseDir(w http.ResponseWriter, r *http.Request) {
 	dir := strings.Trim(strings.TrimSpace(r.FormValue("carpeta")), `"`)
 	if dir != "" && !filepath.IsAbs(dir) {
 		s.setFlash("error", "Escribe la ruta completa de la carpeta, por ejemplo E:\\ArcaPaquetes.")
-		back(w, r, "/")
+		back(w, r, returnTo(r))
 		return
 	}
 	s.mu.Lock()

@@ -35,8 +35,8 @@ func shortcutDir() string {
 func CreateShortcut(name, target, args, icon string, desktop bool) error {
 	dirs := []string{shortcutDir()}
 	if desktop {
-		if h, err := os.UserHomeDir(); err == nil {
-			dirs = append(dirs, filepath.Join(h, "Desktop"))
+		if d := desktopDir(); d != "" {
+			dirs = append(dirs, d)
 		}
 	}
 	for _, d := range dirs {
@@ -61,7 +61,23 @@ func CreateShortcut(name, target, args, icon string, desktop bool) error {
 // RemoveShortcut borra los accesos directos de una app.
 func RemoveShortcut(name string) {
 	_ = os.Remove(filepath.Join(shortcutDir(), safeFileName(name)+".lnk"))
-	if h, err := os.UserHomeDir(); err == nil {
-		_ = os.Remove(filepath.Join(h, "Desktop", safeFileName(name)+".lnk"))
+	if d := desktopDir(); d != "" {
+		_ = os.Remove(filepath.Join(d, safeFileName(name)+".lnk"))
 	}
+}
+
+// desktopDir es el escritorio real del usuario. No siempre es %USERPROFILE%\Desktop: con OneDrive
+// suele estar en %USERPROFILE%\OneDrive\Escritorio, así que se le pregunta a Windows.
+func desktopDir() string {
+	cmd := exec.Command("powershell", "-NoProfile", "-NonInteractive", "-Command", "[Environment]::GetFolderPath('Desktop')")
+	cmd.SysProcAttr = &syscall.SysProcAttr{HideWindow: true}
+	if out, err := cmd.Output(); err == nil {
+		if d := strings.TrimSpace(string(out)); d != "" {
+			return d
+		}
+	}
+	if h, err := os.UserHomeDir(); err == nil {
+		return filepath.Join(h, "Desktop")
+	}
+	return ""
 }

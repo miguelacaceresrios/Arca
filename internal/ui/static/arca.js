@@ -1,24 +1,9 @@
-// Arca: entrada del arca, latido de la ventana y confirmación antes de desinstalar.
+// Arca: latido de la ventana, espera de la actualización y confirmación antes de desinstalar.
 // Sin JS en línea (la política de seguridad lo prohíbe) y sin dependencias.
 (function () {
   "use strict";
   var body = document.body;
   var t = body.getAttribute("data-t");
-
-  // La entrada del arca: una vez por sesión (la página se recarga sola mientras busca o instala)
-  // y otra vez cada que hacen clic en el arca.
-  function intro() {
-    body.classList.remove("intro");
-    void body.offsetWidth; // reinicia las animaciones
-    body.classList.add("intro");
-  }
-  if (document.querySelector(".hero")) {
-    var seen = false;
-    try { seen = sessionStorage.getItem("arca-intro") === "1"; sessionStorage.setItem("arca-intro", "1"); } catch (e) {}
-    if (!seen) intro();
-    var ark = document.getElementById("arca");
-    if (ark) ark.addEventListener("click", intro);
-  }
 
   // Página de espera de la actualización: consulta hasta que responda la versión nueva.
   var wait = document.querySelector("[data-wait]");
@@ -50,6 +35,19 @@
     if (msg && !window.confirm(msg)) { e.preventDefault(); return; }
     var b = e.target.querySelector("button");
     if (b) setTimeout(function () { b.disabled = true; }, 0);
+  });
+
+  // Copiar el código del equipo (para pegarlo en WhatsApp o en un correo).
+  document.addEventListener("click", function (e) {
+    var b = e.target.closest("[data-copy]");
+    if (!b) return;
+    var el = document.getElementById(b.getAttribute("data-copy"));
+    if (!el || !navigator.clipboard) return;
+    navigator.clipboard.writeText(el.textContent.trim()).then(function () {
+      var old = b.textContent;
+      b.textContent = "Copiado";
+      setTimeout(function () { b.textContent = old; }, 1600);
+    }).catch(function () {});
   });
 
   // Cerrar los menús desplegables al hacer clic afuera.

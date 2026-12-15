@@ -11,20 +11,32 @@
 </head>
 <body data-t="{{.Token}}" class="p-{{.Page}}">
 <header class="top">
-  <a class="brand" href="/"><img src="/static/arca.svg" alt="" width="30" height="30"><strong>Arca</strong></a>
-  <nav>
-    <a href="/" {{if eq .Page "apps"}}class="on" aria-current="page"{{end}}>Apps</a>
-    <a href="/codigos" {{if eq .Page "codigos"}}class="on" aria-current="page"{{end}}>Códigos</a>
+  <nav class="nav-l">
+    <a href="/" {{if eq .Page "apps"}}class="on" aria-current="page"{{end}}>Programas</a>
+    <a href="/#adquirir">Adquirir</a>
   </nav>
-  <span class="ver">v{{.Version}}</span>
+  <a class="brand" href="/" aria-label="Arca, inicio">Arca</a>
+  <nav class="nav-r">
+    <a href="/codigos" {{if eq .Page "codigos"}}class="on" aria-current="page"{{end}}>Códigos</a>
+    <a href="/ajustes" {{if eq .Page "ajustes"}}class="on" aria-current="page"{{end}}>Ajustes</a>
+  </nav>
 </header>
 {{if .DevKey}}<div class="dev"><b>Desarrollo</b> · cualquiera con el código fuente puede emitir códigos para esta versión. No es para vender.</div>{{end}}
+{{with .SelfUpdate}}
+<div class="ticker" role="region" aria-label="Actualización de Arca">
+  <div class="ticker-move" aria-hidden="true"><div class="ticker-track">
+    {{range $i := (seq 6)}}<span>Arca {{$.SelfUpdate.Version}} ya está disponible</span><span class="sep">/</span><span>{{with $.SelfUpdate.Notes}}{{.}}{{else}}Mejoras y correcciones{{end}}</span><span class="sep">/</span>{{end}}
+  </div></div>
+  <p class="sr-only">Arca {{.Version}} está disponible. {{.Notes}}</p>
+  <form method="post" action="/actualizar-arca"><input type="hidden" name="t" value="{{$.Token}}"><button class="btn light sm">Actualizar ahora</button></form>
+</div>
+{{end}}
 {{end}}
 
 {{define "flash"}}{{with .Flash}}<div class="flash {{.Kind}}" role="status"><span class="dot"></span>{{.Msg}}</div>{{end}}{{end}}
 
 {{define "foot"}}
-<footer><img src="/static/arca.svg" alt="" width="16" height="16"> Arca {{.Version}} · Isometrical Digital Solutions</footer>
+<footer><span>Arca v{{.Version}}</span><span>Isometrical Digital Solutions</span></footer>
 </body>
 </html>{{end}}
 

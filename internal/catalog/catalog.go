@@ -12,6 +12,7 @@ import (
 	"path"
 	"regexp"
 	"runtime"
+	"slices"
 	"strconv"
 	"strings"
 )
@@ -35,22 +36,39 @@ const MaxPackage = 2 << 30
 
 // Catalog es el contenido de catalogo.json.
 type Catalog struct {
-	V         int    `json:"v"`
-	Published string `json:"publicado"`
-	Apps      []App  `json:"apps"`
+	V         int      `json:"v"`
+	Published string   `json:"publicado"`
+	Contact   *Contact `json:"contacto,omitempty"`
+	Apps      []App    `json:"apps"`
 }
+
+// Contact dice cómo comprar: Arca lo muestra a quien todavía no tiene código. Va dentro del
+// catálogo firmado, así nadie puede cambiar el número de WhatsApp en una USB.
+type Contact struct {
+	Name     string `json:"nombre,omitempty"`   // quién vende ("Isometrical Digital Solutions")
+	WhatsApp string `json:"whatsapp,omitempty"` // con indicativo y solo números: 573001234567
+	Email    string `json:"correo,omitempty"`
+	Payment  string `json:"pago,omitempty"` // cómo se paga, en una o dos frases
+}
+
+// Icons son los dibujos de tipo de negocio que Arca sabe mostrar.
+var Icons = []string{"ferreteria", "drogueria", "boutique", "compraventa", "restaurante", "gimnasio", "citas", "agro", "app"}
 
 // App es una app del catálogo.
 type App struct {
-	ID          string             `json:"id"`
-	Name        string             `json:"nombre"`
-	Animal      string             `json:"animal,omitempty"`
-	Description string             `json:"descripcion"`
-	Paid        bool               `json:"pago"`
-	Version     string             `json:"version"`
-	Notes       string             `json:"notas,omitempty"`
-	Args        []string           `json:"argumentos,omitempty"`
-	Packages    map[string]Package `json:"paquetes"`
+	ID          string   `json:"id"`
+	Name        string   `json:"nombre"`
+	Animal      string   `json:"animal,omitempty"`
+	Description string   `json:"descripcion"`
+	Paid        bool     `json:"pago"`
+	Version     string   `json:"version"`
+	Notes       string   `json:"notas,omitempty"`
+	Business    string   `json:"negocio,omitempty"` // para quién es: "Ferreterías y depósitos"
+	Icon        string   `json:"icono,omitempty"`   // uno de Icons
+	Features    []string `json:"incluye,omitempty"` // hasta 4 frases cortas
+
+	Args     []string           `json:"argumentos,omitempty"`
+	Packages map[string]Package `json:"paquetes"`
 }
 
 // Package es el archivo .zip de una app para una plataforma.
@@ -86,6 +104,7 @@ var (
 	versionRe = regexp.MustCompile(`^\d{1,6}(\.\d{1,6}){0,3}$`)
 	fileRe    = regexp.MustCompile(`^[A-Za-z0-9][A-Za-z0-9._-]{0,120}\.zip$`)
 	hashRe    = regexp.MustCompile(`^[0-9a-f]{64}$`)
+	waRe      = regexp.MustCompile(`^[1-9][0-9]{7,14}$`)
 	// Marcadores permitidos en los argumentos; Arca los reemplaza al abrir la app.
 	placeholderRe = regexp.MustCompile(`\{[^}]*\}`)
 )
@@ -103,6 +122,17 @@ func (c *Catalog) Validate() error {
 	if c.V != 1 {
 		return fmt.Errorf("versión de catálogo no soportada: %d", c.V)
 	}
+	if k := c.Contact; k != nil {
+		if k.WhatsApp != "" && !waRe.MatchString(k.WhatsApp) {
+			return fmt.Errorf("contacto: el WhatsApp va con indicativo y solo números (573001234567), no %q", k.WhatsApp)
+		}
+		if k.Email != "" && (len(k.Email) > 120 || !strings.Contains(k.Email, "@") || strings.ContainsAny(k.Email, " <>\"")) {
+			return fmt.Errorf("contacto: correo inválido %q", k.Email)
+		}
+		if len(k.Name) > 80 || len(k.Payment) > 400 {
+			return errors.New("contacto: nombre o forma de pago demasiado largos")
+		}
+	}
 	seen := map[string]bool{}
 	for _, a := range c.Apps {
 		if !idRe.MatchString(a.ID) || len(a.ID) > 40 {
@@ -114,6 +144,17 @@ func (c *Catalog) Validate() error {
 		seen[a.ID] = true
 		if strings.TrimSpace(a.Name) == "" || len(a.Name) > 80 || len(a.Description) > 600 || len(a.Notes) > 2000 {
 			return fmt.Errorf("%s: nombre o textos inválidos", a.ID)
+		}
+		if len(a.Business) > 60 || len(a.Features) > 4 {
+			return fmt.Errorf("%s: negocio o lista de lo que incluye demasiado largos", a.ID)
+		}
+		for _, f := range a.Features {
+			if strings.TrimSpace(f) == "" || len(f) > 90 {
+				return fmt.Errorf("%s: cada punto de «incluye» va de 1 a 90 caracteres", a.ID)
+			}
+		}
+		if a.Icon != "" && !slices.Contains(Icons, a.Icon) {
+			return fmt.Errorf("%s: ícono desconocido %q (usa: %s)", a.ID, a.Icon, strings.Join(Icons, ", "))
 		}
 		if !versionRe.MatchString(a.Version) {
 			return fmt.Errorf("%s: versión inválida %q (usa números: 1.2.3)", a.ID, a.Version)

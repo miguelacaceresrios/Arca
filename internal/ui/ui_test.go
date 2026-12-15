@@ -133,7 +133,8 @@ func TestFullFlowFromUSB(t *testing.T) {
 	must(t, body, "Preparando") // todavía no ha buscado
 	e.srv.Refresh(context.Background())
 	_, body = e.get("/")
-	must(t, body, "Atta Ferretería", "Hormiga arriera", "Con código", "Cicada", "Gratis", "Ingresar código", machine)
+	must(t, body, "Atta Ferretería", "Necesita código", "Cicada", "Gratis", "Ya tengo código", machine,
+		`id="app-atta-ferreteria"`, "Escríbenos y te lo")
 
 	// Sin código, la de pago no se instala.
 	body = e.post("/instalar/atta-ferreteria", nil)
@@ -190,7 +191,7 @@ func TestFullFlowFromUSB(t *testing.T) {
 	// Desinstalar.
 	must(t, e.post("/desinstalar/cicada", nil), "se desinstaló", "Sus datos se conservan")
 	_, body = e.get("/")
-	must(t, body, "Más apps")
+	must(t, body, "Más programas")
 }
 
 func TestInternetAndUSBPickNewest(t *testing.T) {
@@ -206,7 +207,9 @@ func TestInternetAndUSBPickNewest(t *testing.T) {
 	e.repo.Add(t, catalog.App{ID: "cicada", Name: "Cicada", Version: "1.0.0"}, "cicada.exe", testkit.Zip(t, map[string]string{"cicada.exe": "usb"}))
 	e.srv.Refresh(context.Background())
 	_, body := e.get("/")
-	must(t, body, "Internet · 1 apps", "v2.0.0")
+	must(t, body, "v2.0.0")
+	_, body = e.get("/ajustes")
+	must(t, body, "Internet", "1 programas", "Buscar de nuevo", "Carpeta de paquetes")
 	e.post("/instalar/cicada", nil)
 	if v := e.waitJob("cicada"); v.Err != "" || v.Source != "Internet" {
 		t.Fatalf("%+v", v)
@@ -216,7 +219,9 @@ func TestInternetAndUSBPickNewest(t *testing.T) {
 	e2 := newEnv(t, hs.URL+"/"+catalog.File)
 	e2.srv.Refresh(context.Background())
 	_, body = e2.get("/")
-	must(t, body, "Internet · sin catálogo", "Todavía no hay catálogo")
+	must(t, body, "Todavía no hay catálogo")
+	_, body = e2.get("/ajustes")
+	must(t, body, "Internet", "Sin catálogo")
 }
 
 func TestSecurity(t *testing.T) {

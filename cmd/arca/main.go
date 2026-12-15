@@ -142,6 +142,11 @@ func main() {
 	if addr == "" {
 		addr = fmt.Sprintf("127.0.0.1:%d", defaultPort)
 	}
+	// Solo este equipo: en otra interfaz cualquiera de la red podría falsear el Host, leer el
+	// token de la página y mandar a instalar o abrir apps.
+	if h, _, err := net.SplitHostPort(addr); err != nil || net.ParseIP(h) == nil || !net.ParseIP(h).IsLoopback() {
+		fatal(logger, "La dirección de Arca debe ser de este equipo (127.0.0.1)", fmt.Errorf("-dir %q", addr))
+	}
 	ln, err := net.Listen("tcp", addr)
 	if err != nil && *addrFlag == "" {
 		ln, err = net.Listen("tcp", "127.0.0.1:0") // puerto ocupado por otro programa

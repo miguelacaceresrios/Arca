@@ -1,0 +1,57 @@
+{{define "settings"}}{{template "head" .}}
+<main class="narrow settings">
+{{template "flash" .}}
+<header class="page-head">
+  <p class="kicker">Ajustes</p>
+  <h1>Este equipo y <span class="dim">Arca</span></h1>
+</header>
+
+<section class="panel" aria-labelledby="s-equipo">
+  <h2 id="s-equipo">Este equipo</h2>
+  <dl class="rows">
+    <div><dt>Código del equipo</dt><dd><span class="mono" id="maquina">{{.Machine}}</span> <button class="btn sm" type="button" data-copy="maquina">Copiar</button></dd></div>
+    <div><dt>Programas instalados</dt><dd>{{.Installed}}</dd></div>
+    <div><dt>Carpeta de Arca</dt><dd class="mono small">{{.Root}}</dd></div>
+  </dl>
+  <p class="note">Tus datos viven aparte de los programas: actualizar o desinstalar no los borra.</p>
+</section>
+
+<section class="panel" aria-labelledby="s-cat">
+  <h2 id="s-cat">De dónde salen los programas</h2>
+  <ul class="sources">
+    {{if not .Scanned}}<li><span class="spin" aria-hidden="true"></span> Preparando…</li>
+    {{else if .Scanning}}<li><span class="spin" aria-hidden="true"></span> Buscando en internet y en las memorias USB…</li>
+    {{else}}{{range .Sources}}<li class="src {{if .Err}}bad{{else}}good{{end}}"><i></i><span>{{.Name}}</span><em>{{if .Err}}Sin catálogo{{else}}{{.Apps}} programas{{end}}</em></li>{{else}}<li class="src bad"><i></i><span>Sin internet ni memoria USB con paquetes</span></li>{{end}}{{end}}
+  </ul>
+  <form method="post" action="/buscar" class="inline"><input type="hidden" name="t" value="{{.Token}}"><input type="hidden" name="volver" value="/ajustes"><button class="btn" {{if .Scanning}}disabled{{end}}>Buscar de nuevo</button></form>
+  <form method="post" action="/carpeta" class="folder">
+    <input type="hidden" name="t" value="{{.Token}}"><input type="hidden" name="volver" value="/ajustes">
+    <label for="carpeta">Carpeta de paquetes</label>
+    <div class="row"><input id="carpeta" name="carpeta" value="{{.ExtraDir}}" placeholder="E:\ArcaPaquetes" spellcheck="false"><button class="btn primary">Usar</button></div>
+    <p class="note">Debe tener <b>catalogo.json</b>, <b>catalogo.sig</b> y los .zip. En una memoria USB, Arca la encuentra solo si la carpeta se llama <b>ArcaPaquetes</b> y está en la raíz. Déjalo vacío para quitarla.</p>
+  </form>
+</section>
+
+<section class="panel" aria-labelledby="s-ver">
+  <h2 id="s-ver">Actualizaciones</h2>
+  {{with .SelfUpdate}}
+    <p>Arca <b>{{.Version}}</b> está disponible.{{with .Notes}} {{.}}{{end}}</p>
+    <form method="post" action="/actualizar-arca"><input type="hidden" name="t" value="{{$.Token}}"><button class="btn primary">Actualizar Arca</button></form>
+  {{else}}
+    <p>Tienes Arca <b>{{.Version}}</b>{{if .Scanned}}, la versión más reciente que encontramos{{end}}.</p>
+  {{end}}
+  <p class="note">Si una actualización falla, Arca vuelve solo a la versión anterior.</p>
+</section>
+
+{{with .Contact}}{{if or .WhatsApp .Email}}
+<section class="panel" aria-labelledby="s-ayuda">
+  <h2 id="s-ayuda">Ayuda</h2>
+  <p>{{with .Name}}{{.}}{{else}}Isometrical{{end}} te atiende para compras, códigos y soporte.</p>
+  <div class="row-btns">
+    {{if .WhatsApp}}<a class="btn" href="{{wa .WhatsApp "" $.Machine}}" target="_blank" rel="noopener">WhatsApp</a>{{end}}
+    {{if .Email}}<a class="btn" href="{{mailto .Email "" $.Machine}}">Correo</a>{{end}}
+  </div>
+</section>
+{{end}}{{end}}
+</main>
+{{template "foot" .}}{{end}}
