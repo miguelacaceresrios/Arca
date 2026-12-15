@@ -6,14 +6,13 @@
 {{with .Refresh}}<meta http-equiv="refresh" content="{{.}}">{{end}}
 <title>Arca</title>
 <link rel="icon" href="/static/arca.svg">
-<link rel="stylesheet" href="/static/arca.css">
-<script src="/static/arca.js" defer></script>
+<link rel="stylesheet" href="/static/arca.css?v={{.AssetV}}">
+<script src="/static/arca.js?v={{.AssetV}}" defer></script>
 </head>
 <body data-t="{{.Token}}" class="p-{{.Page}}">
 <header class="top">
   <nav class="nav-l">
     <a href="/" {{if eq .Page "apps"}}class="on" aria-current="page"{{end}}>Programas</a>
-    <a href="/#adquirir">Adquirir</a>
   </nav>
   <a class="brand" href="/" aria-label="Arca, inicio">Arca</a>
   <nav class="nav-r">

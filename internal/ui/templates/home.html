@@ -3,53 +3,32 @@
 <section class="hero hero-mine" aria-labelledby="hero-titulo">
   <p class="greet">{{.Greeting}}.</p>
   <h1 id="hero-titulo">¿Qué abrimos <span class="dim">hoy?</span></h1>
-  <div class="launch">
-    {{range .Mine}}<form method="post" action="/abrir/{{.ID}}"><input type="hidden" name="t" value="{{$.Token}}">
-      <button class="launch-btn" {{if and .Paid (not .Entitled)}}disabled title="Falta el código"{{end}}>
-        <span class="l-biz">{{if .Business}}{{.Business}}{{else}}Programa{{end}}</span>
-        <span class="l-name">{{.Name}}</span>
-        <span class="l-meta">{{if and .Paid (not .Entitled)}}Falta el código{{else if .LastOpened}}Abierto {{.LastOpened}}{{else}}Listo para abrir{{end}}{{if .Update}} · actualización lista{{end}}</span>
-      </button></form>{{end}}
-  </div>
 </section>
 {{else}}
-{{$shot := ""}}{{$shotName := ""}}{{range .Other}}{{if eq .ID "atta-ferreteria"}}{{with shots .ID}}{{$shot = (index . 0).Src}}{{end}}{{$shotName = .Name}}{{end}}{{end}}{{range .Other}}{{if not $shot}}{{with shots .ID}}{{$shot = (index . 0).Src}}{{end}}{{$shotName = .Name}}{{end}}{{end}}
-<section class="hero hero-split" aria-labelledby="hero-titulo">
+<section class="hero" aria-labelledby="hero-titulo">
   <div class="hero-copy">
     <p class="greet">{{.Greeting}}.</p>
     <h1 id="hero-titulo">Tu negocio en orden, <span class="dim">sin mensualidades.</span></h1>
     <p class="tagline">Ventas, inventario, fiado y caja en un solo programa. Lo activas con un código y queda tuyo.</p>
-    <ul class="trust">
-      <li><b>Sin internet</b><span>Funciona aunque se caiga la señal</span></li>
-      <li><b>Pago único</b><span>Sin mensualidades</span></li>
-      <li><b>Copia automática</b><span>Tu información respaldada</span></li>
-      <li><b>Soporte</b><span>Por WhatsApp, con personas</span></li>
-    </ul>
   </div>
-  {{if $shot}}<figure class="hero-shot">
-    <div class="window"><span class="bar" aria-hidden="true"><i></i><i></i><i></i></span><img src="{{$shot}}" alt="Así se ve {{$shotName}}"></div>
-  </figure>{{end}}
 </section>
 {{end}}
+<div class="tape" role="region" aria-label="Por qué Arca">
+  <ul class="sr-only"><li>Sin internet: funciona aunque se caiga la señal</li><li>Pago único: sin mensualidades</li><li>Copia automática: tu información respaldada</li><li>Soporte: por WhatsApp, con personas</li></ul>
+  <div class="tape-move" aria-hidden="true"><div class="tape-track"><span class="tape-item"><b>Sin internet</b> funciona aunque se caiga la señal</span><span class="tape-sep">◆</span><span class="tape-item"><b>Pago único</b> sin mensualidades</span><span class="tape-sep">◆</span><span class="tape-item"><b>Copia automática</b> tu información respaldada</span><span class="tape-sep">◆</span><span class="tape-item"><b>Soporte</b> por WhatsApp, con personas</span><span class="tape-sep">◆</span><span class="tape-item"><b>Sin internet</b> funciona aunque se caiga la señal</span><span class="tape-sep">◆</span><span class="tape-item"><b>Pago único</b> sin mensualidades</span><span class="tape-sep">◆</span><span class="tape-item"><b>Copia automática</b> tu información respaldada</span><span class="tape-sep">◆</span><span class="tape-item"><b>Soporte</b> por WhatsApp, con personas</span><span class="tape-sep">◆</span><span class="tape-item"><b>Sin internet</b> funciona aunque se caiga la señal</span><span class="tape-sep">◆</span><span class="tape-item"><b>Pago único</b> sin mensualidades</span><span class="tape-sep">◆</span><span class="tape-item"><b>Copia automática</b> tu información respaldada</span><span class="tape-sep">◆</span><span class="tape-item"><b>Soporte</b> por WhatsApp, con personas</span><span class="tape-sep">◆</span><span class="tape-item"><b>Sin internet</b> funciona aunque se caiga la señal</span><span class="tape-sep">◆</span><span class="tape-item"><b>Pago único</b> sin mensualidades</span><span class="tape-sep">◆</span><span class="tape-item"><b>Copia automática</b> tu información respaldada</span><span class="tape-sep">◆</span><span class="tape-item"><b>Soporte</b> por WhatsApp, con personas</span><span class="tape-sep">◆</span><span class="tape-item"><b>Sin internet</b> funciona aunque se caiga la señal</span><span class="tape-sep">◆</span><span class="tape-item"><b>Pago único</b> sin mensualidades</span><span class="tape-sep">◆</span><span class="tape-item"><b>Copia automática</b> tu información respaldada</span><span class="tape-sep">◆</span><span class="tape-item"><b>Soporte</b> por WhatsApp, con personas</span><span class="tape-sep">◆</span><span class="tape-item"><b>Sin internet</b> funciona aunque se caiga la señal</span><span class="tape-sep">◆</span><span class="tape-item"><b>Pago único</b> sin mensualidades</span><span class="tape-sep">◆</span><span class="tape-item"><b>Copia automática</b> tu información respaldada</span><span class="tape-sep">◆</span><span class="tape-item"><b>Soporte</b> por WhatsApp, con personas</span><span class="tape-sep">◆</span></div></div>
+</div>
 
 <main>
 {{template "flash" .}}
 {{if not .Scanned}}<p class="hint"><span class="spin" aria-hidden="true"></span> Preparando…</p>{{else if .Scanning}}<p class="hint"><span class="spin" aria-hidden="true"></span> Buscando programas en internet y en las memorias USB…</p>{{end}}
 
-{{if .Mine}}
-<section class="block" aria-labelledby="mios">
-  <header class="sec-head"><p class="kicker">En este equipo</p><h2 id="mios">Tus programas</h2></header>
-  <div class="grid">{{range .Mine}}{{template "card" (dict "C" . "Token" $.Token "Contact" $.Contact "Machine" $.Machine)}}{{end}}</div>
-</section>
-{{end}}
-
 <section class="block" id="programas" aria-labelledby="todos">
   <header class="sec-head">
-    <h2 id="todos">{{if .Mine}}Más programas <span class="dim">para tu negocio</span>{{else}}Elige el programa <span class="dim">de tu negocio</span>{{end}}</h2>
-    <p>Busca tu tipo de negocio y toca <b>Adquirir</b>. Todos funcionan sin internet y guardan copia de tu información.</p>
+    <h2 id="todos">Programas <span class="dim">para cada negocio</span></h2>
+    <p>{{if .Mine}}Los que ya tienes aparecen primero; para los demás toca{{else}}Toca{{end}} <b>Adquirir</b> en el de tu negocio. Todos funcionan sin internet y guardan copia de tu información.</p>
   </header>
-  {{if .Other}}
-  <div class="grid">{{range .Other}}{{template "card" (dict "C" . "Token" $.Token "Contact" $.Contact "Machine" $.Machine)}}{{end}}</div>
+  {{if or .Mine .Other}}
+  <div class="grid">{{range .Mine}}{{template "card" (dict "C" . "Token" $.Token "Contact" $.Contact "Machine" $.Machine)}}{{end}}{{range .Other}}{{template "card" (dict "C" . "Token" $.Token "Contact" $.Contact "Machine" $.Machine)}}{{end}}</div>
   {{else if .Scanned}}
   <div class="empty"><p>{{if .Mine}}Ya tienes todos los programas del catálogo.{{else}}Todavía no hay catálogo. Conéctate a internet o pon la memoria USB con la carpeta <b>ArcaPaquetes</b> y busca de nuevo en <a href="/ajustes">Ajustes</a>.{{end}}</p></div>
   {{end}}
@@ -89,23 +68,7 @@
     <p class="meta">{{if $c.Paid}}{{if $c.Entitled}}<span class="ok">Activado{{with $c.ExpiresOn}} hasta {{.}}{{end}}</span>{{else}}Necesita código{{end}}{{else}}Gratis{{end}} · v{{if $c.Installed}}{{$c.InstalledVersion}}{{else}}{{$c.OfferVersion}}{{end}}{{with $c.LastOpened}} · abierto {{.}}{{end}}</p>
   </header>
   <div class="card-body">
-  {{if $c.Features}}<ul class="feat">{{range $c.Features}}<li>{{.}}</li>{{end}}</ul>{{else}}{{with $c.Description}}<p class="desc">{{.}}</p>{{end}}{{end}}
-  {{with shots $c.ID}}<div class="shots">
-    <p class="shots-label">Así se ve</p>
-    <div class="thumbs">{{range .}}<a class="thumb" href="#v-{{$c.ID}}-{{.N}}"><span class="mini-window"><img src="{{.Src}}" alt="" loading="lazy"></span><span class="thumb-title">{{.Title}}</span></a>{{end}}</div>
-  </div>
-  {{range .}}<div class="lightbox" id="v-{{$c.ID}}-{{.N}}" role="dialog" aria-label="{{$c.Name}}: {{.Title}}">
-    <a class="lb-backdrop" href="#app-{{$c.ID}}" aria-label="Cerrar"></a>
-    <figure class="lb-panel">
-      <header class="lb-head"><span><b>{{$c.Name}}</b> · {{.Title}}</span><a class="btn sm" href="#app-{{$c.ID}}">Cerrar</a></header>
-      <div class="window"><span class="bar" aria-hidden="true"><i></i><i></i><i></i></span><img src="{{.Src}}" alt="{{$c.Name}}: {{.Title}}"></div>
-      <footer class="lb-foot">
-        {{if gt .N 1}}<a class="btn" href="#v-{{$c.ID}}-{{sub1 .N}}">← Anterior</a>{{else}}<span></span>{{end}}
-        <span class="lb-count mono">{{.N}} / {{.Total}}</span>
-        {{if lt .N .Total}}<a class="btn" href="#v-{{$c.ID}}-{{add1 .N}}">Siguiente →</a>{{else}}<span></span>{{end}}
-      </footer>
-    </figure>
-  </div>{{end}}{{end}}
+  {{if $c.Features}}<p class="feat-label">Te resuelve</p><ul class="feat">{{range $c.Features}}<li>{{.}}</li>{{end}}</ul>{{else}}{{with $c.Description}}<p class="desc">{{.}}</p>{{end}}{{end}}
   {{if $c.Update}}<p class="update"><b>Versión {{$c.OfferVersion}}</b> · {{mb $c.Size}}{{with $c.Notes}} — {{.}}{{end}}</p>{{end}}
   {{with $c.Job}}{{if not .Finished}}<a class="progress" href="/tarea/{{$c.ID}}"><progress max="100" value="{{pct .Done .Total}}"></progress><em>Instalando… {{pct .Done .Total}}%</em></a>{{else if .Err}}<p class="error small">No se instaló: {{.Err}}</p>{{end}}{{end}}
   <footer class="foot">

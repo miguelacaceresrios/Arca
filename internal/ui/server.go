@@ -6,6 +6,7 @@ import (
 	"context"
 	"crypto/ed25519"
 	"crypto/rand"
+	"crypto/sha256"
 	"crypto/subtle"
 	"embed"
 	"encoding/hex"
@@ -40,6 +41,17 @@ var templateFS embed.FS
 
 //go:embed static
 var staticFS embed.FS
+
+// assetV cambia cuando cambian los estilos o el JS: va en la dirección de esos archivos para que
+// la ventana nunca use una copia vieja guardada en caché.
+var assetV = func() string {
+	h := sha256.New()
+	for _, f := range []string{"static/arca.css", "static/arca.js"} {
+		b, _ := staticFS.ReadFile(f)
+		h.Write(b)
+	}
+	return hex.EncodeToString(h.Sum(nil))[:12]
+}()
 
 // Config es lo que necesita la interfaz.
 type Config struct {
@@ -346,6 +358,7 @@ func (s *Server) takeFlash() *flash {
 func (s *Server) render(w http.ResponseWriter, name string, data map[string]any) {
 	data["Token"] = s.token
 	data["Version"] = s.cfg.Version
+	data["AssetV"] = assetV
 	data["Flash"] = s.takeFlash()
 	data["DevKey"] = s.cfg.DevKey
 	if data["Page"] == nil {

@@ -197,7 +197,7 @@ func TestFullFlowFromUSB(t *testing.T) {
 	// Desinstalar.
 	must(t, e.post("/desinstalar/cicada", nil), "se desinstaló", "Sus datos se conservan")
 	_, body = e.get("/")
-	must(t, body, "Más programas")
+	must(t, body, `id="app-cicada"`, "Instalar")
 }
 
 func TestInternetAndUSBPickNewest(t *testing.T) {

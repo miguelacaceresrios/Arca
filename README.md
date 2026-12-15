@@ -16,7 +16,7 @@ memoria USB, así que sirve aunque el internet sea lento o no haya.
 | **Atta Droguería** | Droguerías | Ventas y fiado con lotes y alertas de vencimiento |
 | **Atta Boutique** | Tiendas de ropa | Ventas con tallas y colores, y apartados con abonos |
 
-Atta Droguería y Atta Boutique llegan con la versión 0.2.0.
+Cada app se paga **una sola vez**: sin mensualidades. Funcionan sin internet y guardan copia de tu información.
 
 ## Empezar en 3 pasos
 
@@ -43,6 +43,5 @@ versión más nueva que vea.
 
 ## Ayuda
 
-¿Dudas o problemas? Escríbele a quien te vendió la licencia o a **Isometrical Digital Solutions**.
-
-Para desarrolladores: [docs/DESARROLLO.md](docs/DESARROLLO.md).
+¿Dudas, problemas o quieres comprar? En Arca toca **Adquirir** en el programa de tu negocio y te escribimos por
+WhatsApp, o escríbele a quien te vendió la licencia. Arca es de **Isometrical Digital Solutions**.

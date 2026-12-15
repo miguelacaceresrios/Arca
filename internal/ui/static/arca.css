@@ -58,12 +58,6 @@ b { font-weight: 600; }
 
 /* quien todavía no compra: texto a la izquierda, el programa a la derecha */
 .hero-split { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); align-items: center; gap: 56px; }
-.trust { list-style: none; display: grid; grid-template-columns: 1fr 1fr; gap: 0; margin: 34px 0 0; padding: 0; border-top: 1px solid var(--line); }
-.trust li { display: flex; flex-direction: column; padding: 14px 0; border-bottom: 1px solid var(--line); }
-.trust li:nth-child(odd) { padding-right: 20px; border-right: 1px solid var(--line); }
-.trust li:nth-child(even) { padding-left: 20px; }
-.trust b { font-size: 15.5px; }
-.trust span { font-size: 14px; color: var(--muted); }
 .hero-shot { margin: 0; }
 .window { position: relative; border-radius: 12px; overflow: hidden; background: #fff; border: 1px solid var(--line2);
   box-shadow: 0 2px 0 rgba(40,30,10,.04), 0 40px 80px -40px rgba(40,30,10,.55); transform: perspective(1600px) rotateY(-6deg) rotateX(2deg); }
@@ -274,3 +268,14 @@ body > footer { display: flex; justify-content: space-between; color: var(--mute
 .preview p { margin: 0 0 8px; }
 .preview .row-btns { gap: 10px; align-items: center; }
 .preview form { margin: 0; }
+
+.feat-label { margin: 0 0 6px; font-size: 13px; font-weight: 600; letter-spacing: .08em; text-transform: uppercase; color: var(--muted, #8a8478); }
+
+/* cinta de ventajas: una sola línea que corre de lado, como pizarra de bolsa */
+.tape { background: var(--ink); color: var(--paper); border-block: 1px solid var(--ink); overflow: hidden; }
+.tape-move { overflow: hidden; mask-image: linear-gradient(90deg, transparent, #000 5%, #000 95%, transparent); }
+.tape-track { display: flex; align-items: center; width: max-content; gap: 28px; padding: 15px 0; animation: ticker 45s linear infinite;
+  font-family: var(--mono); font-size: 13.5px; letter-spacing: .06em; text-transform: uppercase; white-space: nowrap; }
+.tape:hover .tape-track { animation-play-state: paused; }
+.tape-item { opacity: .72; } .tape-item b { opacity: 1; color: #fff; font-weight: 600; margin-right: 6px; }
+.tape-sep { color: var(--accent, #d9480f); font-size: 9px; }

@@ -16,7 +16,7 @@ it still works when the internet is slow or down.
 | **Atta Droguería** | Pharmacies | Sales and store credit with batches and expiry alerts |
 | **Atta Boutique** | Clothing stores | Sales with sizes and colors, and layaways with deposits |
 
-Atta Droguería and Atta Boutique arrive with version 0.2.0. The apps' screens are in Spanish.
+Each app is a **one-time payment**, no subscription. They work offline and back up your data. The apps' screens are in Spanish.
 
 ## Get started in 3 steps
 
@@ -44,5 +44,3 @@ version it sees.
 ## Help
 
 Questions or problems? Contact whoever sold you the license, or **Isometrical Digital Solutions**.
-
-For developers: [docs/DESARROLLO.md](docs/DESARROLLO.md) (in Spanish).
