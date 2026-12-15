@@ -9,6 +9,7 @@ import (
 	"crypto/subtle"
 	"embed"
 	"encoding/hex"
+	"encoding/json"
 	"errors"
 	"fmt"
 	"html/template"
@@ -17,7 +18,9 @@ import (
 	"net"
 	"net/http"
 	"net/url"
+	"os"
 	"os/exec"
+	"os/user"
 	"path/filepath"
 	"sort"
 	"strings"
@@ -45,6 +48,7 @@ type Config struct {
 	Machine    string // código del equipo
 	PublicKey  ed25519.PublicKey
 	DevKey     bool
+	UserName   string          // nombre para el saludo; vacío: el de la cuenta de Windows
 	CatalogURL string          // catálogo en internet; vacío = sin internet
 	Roots      func() []string // dónde buscar ArcaPaquetes (unidades USB)
 	Exe        string          // ruta de arca.exe, para los accesos directos
@@ -104,6 +108,9 @@ func New(cfg Config) (*Server, error) {
 	}
 	if cfg.Logger == nil {
 		cfg.Logger = slog.Default()
+	}
+	if cfg.UserName == "" {
+		cfg.UserName = osUserName()
 	}
 	if cfg.Roots == nil {
 		cfg.Roots = platform.Roots
@@ -178,8 +185,26 @@ var funcs = template.FuncMap{
 		}
 		return strings.ToUpper(string(r[0])) + strings.ToLower(string(r[1]))
 	},
-	"seq": func(n int) []int { return make([]int, n) },
-	"idx": func(i int) string { return fmt.Sprintf("%02d", i+1) },
+	"seq":   func(n int) []int { return make([]int, n) },
+	"lower": strings.ToLower,
+	"add1":  func(n int) int { return n + 1 },
+	"sub1":  func(n int) int { return n - 1 },
+	// shots lista las capturas de un programa que vienen dentro de Arca (static/capturas/<id>-N.jpg),
+	// con el título de cada una (static/capturas/capturas.json).
+	"shots": func(id string) []shot {
+		var out []shot
+		for i := 1; i <= 6; i++ {
+			file := fmt.Sprintf("%s-%d.jpg", id, i)
+			if _, err := fs.Stat(staticFS, "static/capturas/"+file); err != nil {
+				break
+			}
+			out = append(out, shot{Src: "/static/capturas/" + file, Title: shotTitles()[file], N: i})
+		}
+		for i := range out {
+			out[i].Total = len(out)
+		}
+		return out
+	},
 	"dict": func(kv ...any) map[string]any {
 		m := map[string]any{}
 		for i := 0; i+1 < len(kv); i += 2 {
@@ -436,8 +461,9 @@ type card struct {
 	Source                               string
 	Job                                  *jobView
 	ExpiresOn                            string
-	Business, Icon                       string
+	Business, Icon, Price                string
 	Features                             []string
+	LastOpened                           string
 }
 
 // iconFor elige el dibujo de la app: el que diga el catálogo o, si no dice, el del final de su
@@ -482,10 +508,14 @@ func (s *Server) cards() ([]card, []card, error) {
 		c.Name, c.Animal, c.Description, c.Notes, c.Paid = o.App.Name, o.App.Animal, o.App.Description, o.App.Notes, o.App.Paid
 		c.Available, c.OfferVersion, c.Size, c.Source = true, o.App.Version, p.Size, o.Src.Name()
 		c.Update = c.Installed && catalog.CompareVersions(o.App.Version, c.InstalledVersion) > 0
-		c.Business, c.Icon, c.Features = o.App.Business, iconFor(o.App), o.App.Features
+		c.Business, c.Icon, c.Features, c.Price = o.App.Business, iconFor(o.App), o.App.Features, o.App.Price
 	}
+	opened := s.openedAt()
 	var mine, other []card
 	for id, c := range byID {
+		if t, ok := opened[id]; ok {
+			c.LastOpened = humanWhen(t, s.cfg.Now())
+		}
 		if l := ent.Apps[id]; l != nil {
 			c.Entitled, c.ExpiresOn = true, l.Expires
 		}
@@ -513,6 +543,117 @@ func sortCards(cs []card) {
 	})
 }
 
+// shot es una captura de un programa para la galería «Así se ve».
+type shot struct {
+	Src, Title string
+	N, Total   int
+}
+
+var (
+	titlesOnce sync.Once
+	titles     map[string]string
+)
+
+func shotTitles() map[string]string {
+	titlesOnce.Do(func() {
+		titles = map[string]string{}
+		if b, err := fs.ReadFile(staticFS, "static/capturas/capturas.json"); err == nil {
+			_ = json.Unmarshal(b, &titles)
+		}
+	})
+	return titles
+}
+
+// openedPath guarda cuándo se abrió cada programa por última vez, para mostrarlo en su tarjeta.
+func (s *Server) openedPath() string { return filepath.Join(s.cfg.Root, "abiertos.json") }
+
+func (s *Server) openedAt() map[string]time.Time {
+	m := map[string]time.Time{}
+	if b, err := os.ReadFile(s.openedPath()); err == nil {
+		_ = json.Unmarshal(b, &m)
+	}
+	return m
+}
+
+func (s *Server) markOpened(id string) {
+	m := s.openedAt()
+	m[id] = s.cfg.Now()
+	if b, err := json.Marshal(m); err == nil {
+		tmp := s.openedPath() + ".tmp"
+		if os.WriteFile(tmp, b, 0o600) == nil {
+			_ = os.Rename(tmp, s.openedPath())
+		}
+	}
+}
+
+// humanWhen dice "hoy 9:15 a. m.", "ayer" o la fecha.
+func humanWhen(t, now time.Time) string {
+	t, now = t.Local(), now.Local()
+	y1, m1, d1 := t.Date()
+	y2, m2, d2 := now.Date()
+	day := time.Date(y1, m1, d1, 12, 0, 0, 0, time.Local)
+	today := time.Date(y2, m2, d2, 12, 0, 0, 0, time.Local)
+	switch today.Sub(day).Round(24*time.Hour) / (24 * time.Hour) {
+	case 0:
+		h, ampm := t.Hour(), "a. m."
+		if h >= 12 {
+			ampm = "p. m."
+		}
+		if h = h % 12; h == 0 {
+			h = 12
+		}
+		return fmt.Sprintf("hoy %d:%02d %s", h, t.Minute(), ampm)
+	case 1:
+		return "ayer"
+	}
+	meses := []string{"ene", "feb", "mar", "abr", "may", "jun", "jul", "ago", "sep", "oct", "nov", "dic"}
+	return fmt.Sprintf("%d %s", d1, meses[m1-1])
+}
+
+// osUserName devuelve el primer nombre de la cuenta del equipo ("Miguel Ángel Cáceres" → "Miguel").
+// Si la cuenta no tiene nombre para mostrar, usa el nombre de usuario sin el dominio.
+func osUserName() string {
+	u, err := user.Current()
+	if err != nil {
+		return ""
+	}
+	name := strings.TrimSpace(u.Name)
+	if name == "" {
+		name = u.Username
+		if i := strings.LastIndexAny(name, `\/`); i >= 0 {
+			name = name[i+1:]
+		}
+	}
+	if f := strings.Fields(name); len(f) > 0 {
+		name = f[0]
+	}
+	r := []rune(name)
+	if len(r) == 0 || len(r) > 30 {
+		return ""
+	}
+	return strings.ToUpper(string(r[0])) + string(r[1:])
+}
+
+// greeting saluda según la hora del equipo y, si lo sabe, por el nombre.
+func (s *Server) greeting(customer string) string {
+	h := s.cfg.Now().Hour()
+	g := "Buenas noches"
+	switch {
+	case h >= 5 && h < 12:
+		g = "Buenos días"
+	case h >= 12 && h < 19:
+		g = "Buenas tardes"
+	}
+	name := s.cfg.UserName
+	if name == "" {
+		name = customer
+	}
+	if name == "" {
+		return g
+	}
+	return g + ", " + name
+}
+
 func (s *Server) home(w http.ResponseWriter, r *http.Request) {
 	mine, other, err := s.cards()
 	if err != nil {
@@ -522,6 +663,11 @@ func (s *Server) home(w http.ResponseWriter, r *http.Request) {
 	s.mu.Lock()
 	data := map[string]any{"Mine": mine, "Other": other, "Sources": s.sources, "Scanning": s.scanning,
 		"Scanned": !s.scannedAt.IsZero(), "ExtraDir": s.extraDir, "Machine": s.cfg.Machine, "Contact": s.contact}
+	customer := ""
+	if ent, err := s.wallet.Entitlements(s.cfg.PublicKey, s.cfg.Machine, s.cfg.Now()); err == nil && len(ent.Valid) > 0 {
+		customer = ent.Valid[0].Customer
+	}
+	data["Greeting"] = s.greeting(customer)
 	busy := s.scanning || s.scannedAt.IsZero()
 	for _, j := range s.jobs {
 		busy = busy || !j.finished()
@@ -605,6 +751,20 @@ func (s *Server) codesPage(w http.ResponseWriter, r *http.Request) {
 
 func (s *Server) codesAdd(w http.ResponseWriter, r *http.Request) {
 	code := r.FormValue("codigo")
+	if r.FormValue("paso") == "revisar" {
+		// Primero se muestra qué activa el código; se guarda solo cuando la persona confirma.
+		ent, _ := s.wallet.Entitlements(s.cfg.PublicKey, s.cfg.Machine, s.cfg.Now())
+		data := map[string]any{"Machine": s.cfg.Machine, "Valid": ent.Valid, "Invalid": ent.Invalid, "Code": code,
+			"Names": s.names(), "Page": "codigos"}
+		if l, err := license.Validate(s.cfg.PublicKey, code, s.cfg.Machine, s.cfg.Now()); err != nil {
+			data["Error"] = "Ese código no sirve en este equipo: " + err.Error()
+		} else {
+			data["Preview"] = l
+		}
+		s.render(w, "codes", data)
+		return
+	}
+
 	l, err := s.wallet.Add(s.cfg.PublicKey, code, s.cfg.Machine, s.cfg.Now())
 	if err != nil {
 		ent, _ := s.wallet.Entitlements(s.cfg.PublicKey, s.cfg.Machine, s.cfg.Now())
@@ -707,6 +867,7 @@ func (s *Server) Open(id string) error {
 		return fmt.Errorf("no se pudo abrir %s: %w", a.Name, err)
 	}
 	s.log.Info("app abierta", "app", id, "version", a.Version)
+	s.markOpened(id)
 	s.setFlash("ok", "Abriendo "+a.Name+"…")
 	return nil
 }

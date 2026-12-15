@@ -1,23 +1,40 @@
 {{define "codes"}}{{template "head" .}}
 <main class="narrow">
 {{template "flash" .}}
-<h1>Códigos de este equipo</h1>
-<p>Para comprar, dicta este código al vendedor. Él te manda un código que empieza por <b class="mono">ARCA1.</b> y dice qué apps quedan habilitadas en este equipo.</p>
+<header class="page-head">
+  <p class="kicker">Códigos</p>
+  <h1>Activa tus <span class="dim">programas</span></h1>
+  <p class="lead">Para comprar, envía este código al vendedor. Te devuelve un código que empieza por <b class="mono">ARCA1.</b> y activa los programas que compraste en este equipo.</p>
+</header>
 <div class="machine-big mono" aria-label="Código de este equipo">{{.Machine}}</div>
 
+{{with .Preview}}
+<section class="box preview" aria-labelledby="rev">
+  <p class="kicker" id="rev">Revisa antes de activar</p>
+  <h2>Código de {{.Customer}}{{with .NIT}} <span class="dim">· NIT {{.}}</span>{{end}}</h2>
+  <ul class="preview-apps">{{range .Apps}}<li>{{with index $.Names .}}{{.}}{{else}}{{.}}{{end}}</li>{{end}}</ul>
+  <p class="muted">{{if .Expires}}Vigente hasta el {{.Expires}}.{{else}}No vence.{{end}} Solo sirve en este equipo.</p>
+  <div class="row-btns">
+    <form method="post" action="/codigos"><input type="hidden" name="t" value="{{$.Token}}"><input type="hidden" name="codigo" value="{{$.Code}}"><button class="btn primary lg">Activar estos programas</button></form>
+    <a class="btn ghost" href="/codigos">Usar otro código</a>
+  </div>
+</section>
+{{else}}
 <form method="post" action="/codigos" class="box">
   <input type="hidden" name="t" value="{{.Token}}">
+  <input type="hidden" name="paso" value="revisar">
   <label for="codigo"><b>Pegar el código</b></label>
   {{with .Error}}<p class="error">{{.}}</p>{{end}}
   <textarea id="codigo" name="codigo" rows="4" class="mono" placeholder="ARCA1.…" required spellcheck="false" autofocus>{{.Code}}</textarea>
-  <p class="muted small">Si llegó partido en varias líneas por WhatsApp, pégalo así; Arca lo une.</p>
-  <button class="btn primary">Activar</button>
+  <p class="muted small">Si llegó partido en varias líneas por WhatsApp, pégalo así; Arca lo une. Antes de activarlo verás qué programas incluye.</p>
+  <button class="btn primary">Revisar código</button>
 </form>
+{{end}}
 
 {{if .Valid}}
 <h2>Activos</h2>
 <table class="list">
-  <thead><tr><th>Cliente</th><th>Apps</th><th>Vence</th><th>Código</th></tr></thead>
+  <thead><tr><th>Cliente</th><th>Programas</th><th>Vence</th><th>Código</th></tr></thead>
   <tbody>
   {{range .Valid}}<tr><td>{{.Customer}}{{with .NIT}}<br><small class="muted">NIT {{.}}</small>{{end}}</td><td>{{range $i, $a := .Apps}}{{if $i}}, {{end}}{{with index $.Names $a}}{{.}}{{else}}{{$a}}{{end}}{{end}}</td><td>{{if .Expires}}{{.Expires}}{{else}}No vence{{end}}</td><td class="mono small">{{.ID}}</td></tr>{{end}}
   </tbody>
@@ -27,6 +44,6 @@
 <h2>Guardados que no sirven en este equipo</h2>
 <ul class="muted small">{{range .Invalid}}<li>{{.}}</li>{{end}}</ul>
 {{end}}
-<p><a href="/">← Volver a las apps</a></p>
+<p><a href="/">← Volver a los programas</a></p>
 </main>
 {{template "foot" .}}{{end}}

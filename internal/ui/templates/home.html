@@ -1,13 +1,36 @@
 {{define "home"}}{{template "head" .}}
-<section class="hero" aria-labelledby="hero-titulo">
-  <p class="eyebrow">Isometrical Digital Solutions</p>
-  <h1 id="hero-titulo">Todo tu negocio,<br><span class="dim">en un solo lugar.</span></h1>
-  <p class="tagline">Elige el programa hecho para tu tipo de negocio, actívalo con un código y úsalo aunque no haya internet.</p>
-  <div class="hero-cta">
-    <a class="btn primary lg" href="#programas">Ver programas</a>
-    <a class="btn lg" href="#adquirir">Quiero uno</a>
+{{if .Mine}}
+<section class="hero hero-mine" aria-labelledby="hero-titulo">
+  <p class="greet">{{.Greeting}}.</p>
+  <h1 id="hero-titulo">¿Qué abrimos <span class="dim">hoy?</span></h1>
+  <div class="launch">
+    {{range .Mine}}<form method="post" action="/abrir/{{.ID}}"><input type="hidden" name="t" value="{{$.Token}}">
+      <button class="launch-btn" {{if and .Paid (not .Entitled)}}disabled title="Falta el código"{{end}}>
+        <span class="l-biz">{{if .Business}}{{.Business}}{{else}}Programa{{end}}</span>
+        <span class="l-name">{{.Name}}</span>
+        <span class="l-meta">{{if and .Paid (not .Entitled)}}Falta el código{{else if .LastOpened}}Abierto {{.LastOpened}}{{else}}Listo para abrir{{end}}{{if .Update}} · actualización lista{{end}}</span>
+      </button></form>{{end}}
   </div>
 </section>
+{{else}}
+{{$shot := ""}}{{$shotName := ""}}{{range .Other}}{{if eq .ID "atta-ferreteria"}}{{with shots .ID}}{{$shot = (index . 0).Src}}{{end}}{{$shotName = .Name}}{{end}}{{end}}{{range .Other}}{{if not $shot}}{{with shots .ID}}{{$shot = (index . 0).Src}}{{end}}{{$shotName = .Name}}{{end}}{{end}}
+<section class="hero hero-split" aria-labelledby="hero-titulo">
+  <div class="hero-copy">
+    <p class="greet">{{.Greeting}}.</p>
+    <h1 id="hero-titulo">Tu negocio en orden, <span class="dim">sin mensualidades.</span></h1>
+    <p class="tagline">Ventas, inventario, fiado y caja en un solo programa. Lo activas con un código y queda tuyo.</p>
+    <ul class="trust">
+      <li><b>Sin internet</b><span>Funciona aunque se caiga la señal</span></li>
+      <li><b>Pago único</b><span>Sin mensualidades</span></li>
+      <li><b>Copia automática</b><span>Tu información respaldada</span></li>
+      <li><b>Soporte</b><span>Por WhatsApp, con personas</span></li>
+    </ul>
+  </div>
+  {{if $shot}}<figure class="hero-shot">
+    <div class="window"><span class="bar" aria-hidden="true"><i></i><i></i><i></i></span><img src="{{$shot}}" alt="Así se ve {{$shotName}}"></div>
+  </figure>{{end}}
+</section>
+{{end}}
 
 <main>
 {{template "flash" .}}
@@ -16,18 +39,17 @@
 {{if .Mine}}
 <section class="block" aria-labelledby="mios">
   <header class="sec-head"><p class="kicker">En este equipo</p><h2 id="mios">Tus programas</h2></header>
-  <div class="grid">{{range $i, $c := .Mine}}{{template "card" (dict "C" $c "N" (idx $i) "Token" $.Token "Contact" $.Contact "Machine" $.Machine)}}{{end}}</div>
+  <div class="grid">{{range .Mine}}{{template "card" (dict "C" . "Token" $.Token "Contact" $.Contact "Machine" $.Machine)}}{{end}}</div>
 </section>
 {{end}}
 
 <section class="block" id="programas" aria-labelledby="todos">
   <header class="sec-head">
-    <p class="kicker">Programas</p>
-    <h2 id="todos">{{if .Mine}}Más programas{{else}}Uno para cada <span class="dim">tipo de negocio</span>{{end}}</h2>
-    <p>Hechos para el día a día del mostrador. Funcionan sin internet y guardan copia de todo.</p>
+    <h2 id="todos">{{if .Mine}}Más programas <span class="dim">para tu negocio</span>{{else}}Elige el programa <span class="dim">de tu negocio</span>{{end}}</h2>
+    <p>Busca tu tipo de negocio y toca <b>Adquirir</b>. Todos funcionan sin internet y guardan copia de tu información.</p>
   </header>
   {{if .Other}}
-  <div class="grid">{{range $i, $c := .Other}}{{template "card" (dict "C" $c "N" (idx $i) "Token" $.Token "Contact" $.Contact "Machine" $.Machine)}}{{end}}</div>
+  <div class="grid">{{range .Other}}{{template "card" (dict "C" . "Token" $.Token "Contact" $.Contact "Machine" $.Machine)}}{{end}}</div>
   {{else if .Scanned}}
   <div class="empty"><p>{{if .Mine}}Ya tienes todos los programas del catálogo.{{else}}Todavía no hay catálogo. Conéctate a internet o pon la memoria USB con la carpeta <b>ArcaPaquetes</b> y busca de nuevo en <a href="/ajustes">Ajustes</a>.{{end}}</p></div>
   {{end}}
@@ -60,14 +82,33 @@
 {{define "card"}}{{$c := .C}}
 <article class="card{{if $c.Installed}} mine{{end}}" id="app-{{$c.ID}}">
   <header class="card-head">
-    <p class="biz"><span class="num">{{.N}}</span>{{if $c.Business}}{{$c.Business}}{{else}}Programa{{end}}</p>
+    <p class="biz">{{if $c.Business}}Para {{lower $c.Business}}{{else}}Programa{{end}}</p>
     <h3>{{$c.Name}}</h3>
+    {{with $c.Description}}<p class="pitch">{{.}}</p>{{end}}
+    {{if and $c.Price (not $c.Entitled)}}<p class="price">{{$c.Price}}</p>{{end}}
+    <p class="meta">{{if $c.Paid}}{{if $c.Entitled}}<span class="ok">Activado{{with $c.ExpiresOn}} hasta {{.}}{{end}}</span>{{else}}Necesita código{{end}}{{else}}Gratis{{end}} · v{{if $c.Installed}}{{$c.InstalledVersion}}{{else}}{{$c.OfferVersion}}{{end}}{{with $c.LastOpened}} · abierto {{.}}{{end}}</p>
   </header>
+  <div class="card-body">
   {{if $c.Features}}<ul class="feat">{{range $c.Features}}<li>{{.}}</li>{{end}}</ul>{{else}}{{with $c.Description}}<p class="desc">{{.}}</p>{{end}}{{end}}
+  {{with shots $c.ID}}<div class="shots">
+    <p class="shots-label">Así se ve</p>
+    <div class="thumbs">{{range .}}<a class="thumb" href="#v-{{$c.ID}}-{{.N}}"><span class="mini-window"><img src="{{.Src}}" alt="" loading="lazy"></span><span class="thumb-title">{{.Title}}</span></a>{{end}}</div>
+  </div>
+  {{range .}}<div class="lightbox" id="v-{{$c.ID}}-{{.N}}" role="dialog" aria-label="{{$c.Name}}: {{.Title}}">
+    <a class="lb-backdrop" href="#app-{{$c.ID}}" aria-label="Cerrar"></a>
+    <figure class="lb-panel">
+      <header class="lb-head"><span><b>{{$c.Name}}</b> · {{.Title}}</span><a class="btn sm" href="#app-{{$c.ID}}">Cerrar</a></header>
+      <div class="window"><span class="bar" aria-hidden="true"><i></i><i></i><i></i></span><img src="{{.Src}}" alt="{{$c.Name}}: {{.Title}}"></div>
+      <footer class="lb-foot">
+        {{if gt .N 1}}<a class="btn" href="#v-{{$c.ID}}-{{sub1 .N}}">← Anterior</a>{{else}}<span></span>{{end}}
+        <span class="lb-count mono">{{.N}} / {{.Total}}</span>
+        {{if lt .N .Total}}<a class="btn" href="#v-{{$c.ID}}-{{add1 .N}}">Siguiente →</a>{{else}}<span></span>{{end}}
+      </footer>
+    </figure>
+  </div>{{end}}{{end}}
   {{if $c.Update}}<p class="update"><b>Versión {{$c.OfferVersion}}</b> · {{mb $c.Size}}{{with $c.Notes}} — {{.}}{{end}}</p>{{end}}
   {{with $c.Job}}{{if not .Finished}}<a class="progress" href="/tarea/{{$c.ID}}"><progress max="100" value="{{pct .Done .Total}}"></progress><em>Instalando… {{pct .Done .Total}}%</em></a>{{else if .Err}}<p class="error small">No se instaló: {{.Err}}</p>{{end}}{{end}}
   <footer class="foot">
-    <p class="meta">{{if $c.Paid}}{{if $c.Entitled}}<span class="ok">Activado{{with $c.ExpiresOn}} hasta {{.}}{{end}}</span>{{else}}Necesita código{{end}}{{else}}Gratis{{end}} · v{{if $c.Installed}}{{$c.InstalledVersion}}{{else}}{{$c.OfferVersion}}{{end}}</p>
     <div class="buttons">
     {{if $c.Installed}}
       {{if $c.Update}}<form method="post" action="/instalar/{{$c.ID}}"><input type="hidden" name="t" value="{{$.Token}}"><button class="btn">Actualizar</button></form>{{end}}
@@ -79,12 +120,12 @@
       </details>
       <form method="post" action="/abrir/{{$c.ID}}"><input type="hidden" name="t" value="{{$.Token}}"><button class="btn primary" {{if and $c.Paid (not $c.Entitled)}}disabled title="Falta el código"{{end}}>Abrir</button></form>
     {{else if and $c.Paid (not $c.Entitled)}}
-      <a class="btn ghost" href="/codigos">Ya tengo código</a>
       {{if and .Contact .Contact.WhatsApp}}<a class="btn primary" href="{{wa .Contact.WhatsApp $c.Name .Machine}}" target="_blank" rel="noopener">Adquirir</a>{{else}}<a class="btn primary" href="#adquirir">Adquirir</a>{{end}}
     {{else}}
       <form method="post" action="/instalar/{{$c.ID}}"><input type="hidden" name="t" value="{{$.Token}}"><button class="btn primary">Instalar · {{mb $c.Size}}</button></form>
     {{end}}
     </div>
   </footer>
+  </div>
 </article>
 {{end}}

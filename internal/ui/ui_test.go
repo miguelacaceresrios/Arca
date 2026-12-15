@@ -133,7 +133,7 @@ func TestFullFlowFromUSB(t *testing.T) {
 	must(t, body, "Preparando") // todavía no ha buscado
 	e.srv.Refresh(context.Background())
 	_, body = e.get("/")
-	must(t, body, "Atta Ferretería", "Necesita código", "Cicada", "Gratis", "Ya tengo código", machine,
+	must(t, body, "Atta Ferretería", "Necesita código", "Cicada", "Gratis", "Adquirir", machine,
 		`id="app-atta-ferreteria"`, "Escríbenos y te lo")
 
 	// Sin código, la de pago no se instala.
@@ -156,13 +156,19 @@ func TestFullFlowFromUSB(t *testing.T) {
 	other, _ := license.Sign(e.priv, license.License{Customer: "X", Machine: "0000-0000-0000-0000", Issued: "2026-11-19", Apps: []string{"atta-ferreteria"}})
 	must(t, e.post("/codigos", url.Values{"codigo": {other}}), "otro equipo")
 	good := e.code("atta-ferreteria")
+	// Revisar muestra qué activa sin guardar nada.
+	must(t, e.post("/codigos", url.Values{"codigo": {good}, "paso": {"revisar"}}), "Revisa antes de activar", "Ferretería El Tornillo", "Atta Ferretería", "Activar estos programas")
+	if _, err := os.Stat(e.srv.WalletPath()); err == nil {
+		t.Fatal("revisar no debe guardar el código")
+	}
+	must(t, e.post("/codigos", url.Values{"codigo": {"ARCA1.basura"}, "paso": {"revisar"}}), "no sirve en este equipo")
 	must(t, e.post("/codigos", url.Values{"codigo": {good[:30] + "\n" + good[30:]}}), "Código activado para Ferretería El Tornillo", "Atta Ferretería")
 
 	e.post("/instalar/atta-ferreteria", nil)
 	if v := e.waitJob("atta-ferreteria"); v.Err != "" {
 		t.Fatal(v.Err)
 	}
-	must(t, e.post("/abrir/atta-ferreteria", nil), "Abriendo Atta Ferretería")
+	must(t, e.post("/abrir/atta-ferreteria", nil), "Abriendo Atta Ferretería", "¿Qué abrimos", "abierto hoy")
 	cmd := e.launched[len(e.launched)-1]
 	args := strings.Join(cmd.Args[1:], " ")
 	must(t, args, "-edicion ferreteria", "-licencias "+e.srv.WalletPath(), filepath.Join("datos", "atta-ferreteria"))
@@ -333,5 +339,26 @@ func TestSelfUpdateOffer(t *testing.T) {
 	e.srv.cfg.SkipSelfVersion, e.srv.cfg.Version = "", "0.2.0"
 	if _, body := e.get("/"); strings.Contains(body, "está disponible") {
 		t.Fatal("misma versión")
+	}
+}
+
+func TestGreeting(t *testing.T) {
+	at := func(h int) func() time.Time {
+		return func() time.Time { return time.Date(2026, 12, 15, h, 0, 0, 0, time.Local) }
+	}
+	for _, c := range []struct {
+		hour           int
+		user, customer string
+		want           string
+	}{
+		{8, "Miguel", "", "Buenos días, Miguel"},
+		{15, "", "Ferretería El Tornillo", "Buenas tardes, Ferretería El Tornillo"},
+		{22, "", "", "Buenas noches"},
+		{3, "Ana", "Boutique", "Buenas noches, Ana"},
+	} {
+		s := &Server{cfg: Config{Now: at(c.hour), UserName: c.user}}
+		if got := s.greeting(c.customer); got != c.want {
+			t.Errorf("%d h: %q, quería %q", c.hour, got, c.want)
+		}
 	}
 }

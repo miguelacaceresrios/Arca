@@ -66,6 +66,7 @@ type App struct {
 	Business    string   `json:"negocio,omitempty"` // para quién es: "Ferreterías y depósitos"
 	Icon        string   `json:"icono,omitempty"`   // uno de Icons
 	Features    []string `json:"incluye,omitempty"` // hasta 4 frases cortas
+	Price       string   `json:"precio,omitempty"`  // "Pago único · sin mensualidad" o el valor
 
 	Args     []string           `json:"argumentos,omitempty"`
 	Packages map[string]Package `json:"paquetes"`
@@ -145,7 +146,7 @@ func (c *Catalog) Validate() error {
 		if strings.TrimSpace(a.Name) == "" || len(a.Name) > 80 || len(a.Description) > 600 || len(a.Notes) > 2000 {
 			return fmt.Errorf("%s: nombre o textos inválidos", a.ID)
 		}
-		if len(a.Business) > 60 || len(a.Features) > 4 {
+		if len(a.Business) > 60 || len(a.Features) > 4 || len(a.Price) > 60 {
 			return fmt.Errorf("%s: negocio o lista de lo que incluye demasiado largos", a.ID)
 		}
 		for _, f := range a.Features {
