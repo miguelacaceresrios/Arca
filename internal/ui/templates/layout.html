@@ -5,7 +5,10 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 {{with .Refresh}}<meta http-equiv="refresh" content="{{.}}">{{end}}
 <title>Arca</title>
-<link rel="icon" href="/static/arca.svg">
+<link rel="icon" href="/static/arca.svg" type="image/svg+xml">
+<link rel="icon" href="/static/arca-32.png" sizes="32x32" type="image/png">
+<link rel="icon" href="/static/arca-192.png" sizes="192x192" type="image/png">
+<link rel="apple-touch-icon" href="/static/arca-192.png">
 <link rel="stylesheet" href="/static/arca.css?v={{.AssetV}}">
 <script src="/static/arca.js?v={{.AssetV}}" defer></script>
 </head>
