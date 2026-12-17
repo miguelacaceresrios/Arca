@@ -28,7 +28,7 @@
     <p>{{if .Mine}}Los que ya tienes aparecen primero; para los demás toca{{else}}Toca{{end}} <b>Adquirir</b> en el de tu negocio. Todos funcionan sin internet y guardan copia de tu información.</p>
   </header>
   {{if or .Mine .Other}}
-  <div class="grid">{{range .Mine}}{{template "card" (dict "C" . "Token" $.Token "Contact" $.Contact "Machine" $.Machine)}}{{end}}{{range .Other}}{{template "card" (dict "C" . "Token" $.Token "Contact" $.Contact "Machine" $.Machine)}}{{end}}</div>
+  <div class="eds">{{range $i, $c := .Mine}}{{template "card" (dict "C" $c "Open" (eq $i 0) "Token" $.Token "Contact" $.Contact "Machine" $.Machine)}}{{end}}{{range $i, $c := .Other}}{{template "card" (dict "C" $c "Open" (and (not $.Mine) (eq $i 0)) "Token" $.Token "Contact" $.Contact "Machine" $.Machine)}}{{end}}</div>
   {{else if .Scanned}}
   <div class="empty"><p>{{if .Mine}}Ya tienes todos los programas del catálogo.{{else}}Todavía no hay catálogo. Conéctate a internet o pon la memoria USB con la carpeta <b>ArcaPaquetes</b> y busca de nuevo en <a href="/ajustes">Ajustes</a>.{{end}}</p></div>
   {{end}}
@@ -59,36 +59,58 @@
 {{template "foot" .}}{{end}}
 
 {{define "card"}}{{$c := .C}}
-<article class="card{{if $c.Installed}} mine{{end}}" id="app-{{$c.ID}}">
-  <header class="card-head">
-    <p class="biz">{{if $c.Business}}Para {{lower $c.Business}}{{else}}Programa{{end}}</p>
-    <h3>{{$c.Name}}</h3>
-    {{with $c.Description}}<p class="pitch">{{.}}</p>{{end}}
-    {{if and $c.Price (not $c.Entitled)}}<p class="price">{{$c.Price}}</p>{{end}}
-    <p class="meta">{{if $c.Paid}}{{if $c.Entitled}}<span class="ok">Activado{{with $c.ExpiresOn}} hasta {{.}}{{end}}</span>{{else}}Necesita código{{end}}{{else}}Gratis{{end}} · v{{if $c.Installed}}{{$c.InstalledVersion}}{{else}}{{$c.OfferVersion}}{{end}}{{with $c.LastOpened}} · abierto {{.}}{{end}}</p>
-  </header>
-  <div class="card-body">
-  {{if $c.Features}}<p class="feat-label">Te resuelve</p><ul class="feat">{{range $c.Features}}<li>{{.}}</li>{{end}}</ul>{{else}}{{with $c.Description}}<p class="desc">{{.}}</p>{{end}}{{end}}
-  {{if $c.Update}}<p class="update"><b>Versión {{$c.OfferVersion}}</b> · {{mb $c.Size}}{{with $c.Notes}} — {{.}}{{end}}</p>{{end}}
-  {{with $c.Job}}{{if not .Finished}}<a class="progress" href="/tarea/{{$c.ID}}"><progress max="100" value="{{pct .Done .Total}}"></progress><em>Instalando… {{pct .Done .Total}}%</em></a>{{else if .Err}}<p class="error small">No se instaló: {{.Err}}</p>{{end}}{{end}}
-  <footer class="foot">
-    <div class="buttons">
-    {{if $c.Installed}}
-      {{if $c.Update}}<form method="post" action="/instalar/{{$c.ID}}"><input type="hidden" name="t" value="{{$.Token}}"><button class="btn">Actualizar</button></form>{{end}}
-      <details class="more"><summary class="btn icon" aria-label="Más opciones">···</summary>
-        <div class="menu">
-          {{if and $c.Available (not $c.Update)}}<form method="post" action="/instalar/{{$c.ID}}"><input type="hidden" name="t" value="{{$.Token}}"><button class="link">Reparar (volver a instalar)</button></form>{{end}}
-          <form method="post" action="/desinstalar/{{$c.ID}}" data-confirm="¿Desinstalar {{$c.Name}}? Sus datos se conservan."><input type="hidden" name="t" value="{{$.Token}}"><button class="link danger">Desinstalar</button></form>
-        </div>
-      </details>
-      <form method="post" action="/abrir/{{$c.ID}}"><input type="hidden" name="t" value="{{$.Token}}"><button class="btn primary" {{if and $c.Paid (not $c.Entitled)}}disabled title="Falta el código"{{end}}>Abrir</button></form>
-    {{else if and $c.Paid (not $c.Entitled)}}
-      {{if and .Contact .Contact.WhatsApp}}<a class="btn primary" href="{{wa .Contact.WhatsApp $c.Name .Machine}}" target="_blank" rel="noopener">Adquirir</a>{{else}}<a class="btn primary" href="#adquirir">Adquirir</a>{{end}}
-    {{else}}
-      <form method="post" action="/instalar/{{$c.ID}}"><input type="hidden" name="t" value="{{$.Token}}"><button class="btn primary">Instalar · {{mb $c.Size}}</button></form>
-    {{end}}
+<details class="ed{{if $c.Installed}} mine{{end}}" id="app-{{$c.ID}}"{{if or .Open $c.Job}} open{{end}}>
+  <summary>
+    <span class="ed-name">{{$c.Name}}</span>
+    <span class="ed-for">{{if $c.Installed}}<span class="ok">Instalado</span>{{else if $c.Business}}Para {{lower $c.Business}}{{end}}</span>
+    <span class="ed-toggle" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg></span>
+  </summary>
+  <div class="ed-panel">
+    {{with $c.Description}}<p class="ed-pitch">{{.}}</p>{{end}}
+    {{template "sample" $c.Icon}}
+    {{if $c.Features}}<div class="ed-box"><h4>Te resuelve</h4><ul class="ed-feat">{{range $c.Features}}<li>{{.}}</li>{{end}}</ul></div>{{end}}
+    {{if $c.Update}}<p class="update ed-wide"><b>Mejora lista</b>{{with $c.Notes}} — {{.}}{{end}}</p>{{end}}
+    {{with $c.Job}}{{if not .Finished}}<a class="progress ed-wide" href="/tarea/{{$c.ID}}"><progress max="100" value="{{pct .Done .Total}}"></progress><em>Instalando… {{pct .Done .Total}}%</em></a>{{else if .Err}}<p class="error small ed-wide">No se instaló: {{.Err}}</p>{{end}}{{end}}
+    <div class="ed-buy">
+      <small>{{if $c.Paid}}{{if $c.Entitled}}<span class="ok">Activado{{with $c.ExpiresOn}} hasta {{.}}{{end}}</span>{{else}}{{if $c.Price}}{{$c.Price}}{{else}}Pago único{{end}}{{end}}{{else}}Gratis{{end}}{{with $c.LastOpened}} · abierto {{.}}{{end}}</small>
+      <div class="buttons">
+      {{if $c.Installed}}
+        <details class="more"><summary class="btn icon" aria-label="Más opciones">···</summary>
+          <div class="menu">
+            {{if $c.Update}}<form method="post" action="/instalar/{{$c.ID}}"><input type="hidden" name="t" value="{{$.Token}}"><button class="link">Instalar la mejora ahora</button></form>
+            {{else if $c.Available}}<form method="post" action="/instalar/{{$c.ID}}"><input type="hidden" name="t" value="{{$.Token}}"><button class="link">Reparar (volver a instalar)</button></form>{{end}}
+            <form method="post" action="/desinstalar/{{$c.ID}}" data-confirm="¿Desinstalar {{$c.Name}}? Sus datos se conservan."><input type="hidden" name="t" value="{{$.Token}}"><button class="link danger">Desinstalar</button></form>
+          </div>
+        </details>
+        <form method="post" action="/abrir/{{$c.ID}}"><input type="hidden" name="t" value="{{$.Token}}"><button class="btn primary arrow" {{if and $c.Paid (not $c.Entitled)}}disabled title="Falta el código"{{end}}>Abrir <i>{{template "arrow"}}</i></button></form>
+      {{else if and $c.Paid (not $c.Entitled)}}
+        {{if and .Contact .Contact.WhatsApp}}<a class="btn primary arrow" href="{{wa .Contact.WhatsApp $c.Name .Machine}}" target="_blank" rel="noopener">Adquirir <i>{{template "arrow"}}</i></a>{{else}}<a class="btn primary arrow" href="#adquirir">Adquirir <i>{{template "arrow"}}</i></a>{{end}}
+      {{else}}
+        <form method="post" action="/instalar/{{$c.ID}}"><input type="hidden" name="t" value="{{$.Token}}"><button class="btn primary arrow">Instalar · {{mb $c.Size}} <i>{{template "arrow"}}</i></button></form>
+      {{end}}
+      </div>
     </div>
-  </footer>
   </div>
-</article>
+</details>
 {{end}}
+
+{{define "arrow"}}<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg>{{end}}
+
+{{/* Ejemplos de lo que se ve en cada programa: dicen más que una captura. Son ilustrativos. */}}
+{{define "sample"}}{{if eq . "ferreteria"}}<div class="ed-box"><table class="ed-tbl"><thead><tr><th>Ref</th><th>Artículo</th><th class="num">Stock</th></tr></thead><tbody>
+<tr><td>TR-0416</td><td>Tornillo drywall</td><td class="num">240</td></tr>
+<tr><td>PV-1220</td><td>Tubo PVC ½"</td><td class="num warn">3</td></tr>
+<tr><td>CE-5000</td><td>Cemento 50 kg</td><td class="num off">0</td></tr></tbody></table></div>
+{{else if eq . "drogueria"}}<div class="ed-box"><table class="ed-tbl"><thead><tr><th>Producto</th><th>Vence</th><th class="num">Und</th></tr></thead><tbody>
+<tr><td>Acetaminofén 500</td><td>ago 2027</td><td class="num">48</td></tr>
+<tr><td>Loratadina 10</td><td class="warn">ene 2027</td><td class="num warn">6</td></tr>
+<tr><td>Ibuprofeno 400</td><td class="off">vencido</td><td class="num off">0</td></tr></tbody></table></div>
+{{else if eq . "boutique"}}<div class="ed-box"><table class="ed-tbl"><thead><tr><th>Color</th><th class="num">S</th><th class="num">M</th><th class="num">L</th><th class="num">XL</th></tr></thead><tbody>
+<tr><td><span class="sw sw-crudo"></span>Crudo</td><td class="num">4</td><td class="num">7</td><td class="num">5</td><td class="num warn">1</td></tr>
+<tr><td><span class="sw sw-negro"></span>Negro</td><td class="num">2</td><td class="num">9</td><td class="num">6</td><td class="num">3</td></tr>
+<tr><td><span class="sw sw-azul"></span>Azul</td><td class="num off">0</td><td class="num">5</td><td class="num warn">2</td><td class="num">4</td></tr></tbody></table></div>
+{{else if eq . "compraventa"}}<div class="ed-box"><table class="ed-tbl"><thead><tr><th>N.º</th><th>Artículo</th><th>Vence</th></tr></thead><tbody>
+<tr><td>0182</td><td>Cadena oro 18k</td><td>02 ene</td></tr>
+<tr><td>0177</td><td>Celular Galaxy</td><td class="warn">mañana</td></tr>
+<tr><td>0160</td><td>Taladro percutor</td><td class="off">vencido</td></tr></tbody></table></div>
+{{end}}{{end}}

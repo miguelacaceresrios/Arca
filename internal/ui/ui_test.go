@@ -133,7 +133,7 @@ func TestFullFlowFromUSB(t *testing.T) {
 	must(t, body, "Preparando") // todavía no ha buscado
 	e.srv.Refresh(context.Background())
 	_, body = e.get("/")
-	must(t, body, "Atta Ferretería", "Necesita código", "Cicada", "Gratis", "Adquirir", machine,
+	must(t, body, "Atta Ferretería", "Pago único", "Cicada", "Gratis", "Adquirir", machine,
 		`id="app-atta-ferreteria"`, "Escríbenos y te lo")
 
 	// Sin código, la de pago no se instala.
@@ -183,7 +183,7 @@ func TestFullFlowFromUSB(t *testing.T) {
 	e.repo.Add(t, atta, "atta.exe", testkit.Zip(t, map[string]string{"atta.exe": "pos v3"}))
 	e.srv.Refresh(context.Background())
 	_, body = e.get("/")
-	must(t, body, "Versión 0.3.0", "Cartera por edades", "Actualizar")
+	must(t, body, "Mejora lista", "Cartera por edades", "Instalar la mejora ahora")
 	e.post("/instalar/atta-ferreteria", nil)
 	if v := e.waitJob("atta-ferreteria"); v.Err != "" {
 		t.Fatal(v.Err)
@@ -213,7 +213,7 @@ func TestInternetAndUSBPickNewest(t *testing.T) {
 	e.repo.Add(t, catalog.App{ID: "cicada", Name: "Cicada", Version: "1.0.0"}, "cicada.exe", testkit.Zip(t, map[string]string{"cicada.exe": "usb"}))
 	e.srv.Refresh(context.Background())
 	_, body := e.get("/")
-	must(t, body, "v2.0.0")
+	must(t, body, "Cicada")
 	_, body = e.get("/ajustes")
 	must(t, body, "Internet", "1 programas", "Buscar de nuevo", "Carpeta de paquetes")
 	e.post("/instalar/cicada", nil)

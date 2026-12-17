@@ -52,8 +52,16 @@
 
   // Cerrar los menús desplegables al hacer clic afuera.
   document.addEventListener("click", function (e) {
-    document.querySelectorAll("details[open]").forEach(function (d) {
+    document.querySelectorAll("details.more[open]").forEach(function (d) {
       if (!d.contains(e.target)) d.removeAttribute("open");
+    });
+  });
+
+  // Programas: uno abierto a la vez.
+  document.querySelectorAll("details.ed").forEach(function (d) {
+    d.addEventListener("toggle", function () {
+      if (!d.open) return;
+      document.querySelectorAll("details.ed[open]").forEach(function (o) { if (o !== d) o.open = false; });
     });
   });
 })();
