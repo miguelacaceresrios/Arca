@@ -9,6 +9,7 @@ import (
 	"time"
 
 	"github.com/miguelacaceresrios/arca/internal/catalog"
+	"github.com/miguelacaceresrios/arca/internal/selfupdate"
 )
 
 // AppInfoFile es el archivo que Arca deja en la carpeta de datos de cada app con lo que la app
@@ -54,6 +55,9 @@ func (s *Server) AutoUpdate(ctx context.Context) []string {
 
 	var done []string
 	for id, a := range apps {
+		if id == selfupdate.ID {
+			continue // Arca se cambia a sí mismo aparte (SelfUpdateFiles)
+		}
 		s.writeAppInfo(id, func(ai *AppInfo) {
 			if contact != nil {
 				ai.Support = contact
@@ -128,4 +132,19 @@ func (s *Server) writeAppInfo(id string, change func(*AppInfo)) {
 		os.Remove(tmp)
 		s.log.Warn("no se pudo escribir la información para la app", "app", id, "error", err)
 	}
+}
+
+// DownloadSelf baja la versión nueva de Arca, si el catálogo (ya revisado) trae una, y devuelve
+// la ruta de su ejecutable y su versión. No cambia el Arca que corre: eso lo hace main al salir.
+func (s *Server) DownloadSelf(ctx context.Context) (exe, version string, ok bool) {
+	o, ok := s.selfOffer()
+	if !ok {
+		return "", "", false
+	}
+	if err := s.mgr.Install(ctx, o.Src, o.App, nil); err != nil {
+		s.log.Warn("no se pudo bajar la versión nueva de Arca", "version", o.App.Version, "error", err)
+		return "", "", false
+	}
+	pkg, _ := o.App.Package()
+	return filepath.Join(s.mgr.VersionDir(o.App.ID, o.App.Version), filepath.FromSlash(pkg.Exec)), o.App.Version, true
 }

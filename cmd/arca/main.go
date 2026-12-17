@@ -116,6 +116,12 @@ func main() {
 	if err != nil {
 		fatal(logger, "No se pudo iniciar Arca", err)
 	}
+	// Arca se actualizó solo (sin ventana) la vez pasada: se cuenta al abrir la ventana.
+	if *openFlag == "" {
+		if v := takeUpdated(root); v == version {
+			srv.Notify("ok", "Arca se actualizó sola a la versión "+v+". Tus programas y datos siguen igual.")
+		}
+	}
 	if fi, err := os.Stat(failedFile(root)); err == nil && time.Since(fi.ModTime()) < 2*time.Minute {
 		srv.Notify("error", "La actualización a Arca "+readFailed(root)+" no arrancó; se volvió a la versión "+version+
 			" y no se volverá a ofrecer esa versión. Tus apps y datos no se tocaron.")
@@ -131,6 +137,9 @@ func main() {
 			ctx, cancel := context.WithTimeout(context.Background(), 20*time.Minute)
 			defer cancel()
 			srv.AutoUpdate(ctx)
+			if newExe, v, ok := srv.DownloadSelf(ctx); ok && !devMode {
+				silentSelfUpdate(logger, root, exe, newExe, v)
+			}
 			return
 		}
 		logger.Warn("no se pudo abrir desde el acceso directo", "app", *openFlag, "error", err)
@@ -367,6 +376,43 @@ func waitHealthy(addr, old string, timeout time.Duration, exited <-chan struct{}
 }
 
 // failedFile guarda la versión de Arca que no arrancó, para no ofrecerla otra vez.
+// silentSelfUpdate cambia arca.exe por la versión nueva cuando Arca no tiene ventana (se abrió
+// desde el acceso directo de una app, que ya quedó abierta). Antes de darlo por bueno, la
+// versión nueva tiene que arrancar y decir su versión; si no, se vuelve a la anterior y esa
+// versión no se vuelve a intentar.
+func silentSelfUpdate(logger *slog.Logger, root, exe, newExe, newVersion string) {
+	if err := selfupdate.Swap(exe, newExe); err != nil {
+		logger.Warn("no se pudo cambiar arca.exe; sigue la versión actual", "error", err)
+		return
+	}
+	ctx, cancel := context.WithTimeout(context.Background(), 20*time.Second)
+	defer cancel()
+	cmd := exec.CommandContext(ctx, exe, "-version")
+	out, err := cmd.Output()
+	if err == nil && strings.TrimSpace(string(out)) == "Arca "+newVersion {
+		logger.Info("Arca actualizado sin ventana", "de", version, "a", newVersion)
+		_ = os.WriteFile(updatedFile(root), []byte(newVersion), 0o644)
+		return
+	}
+	logger.Error("la versión nueva de Arca no arrancó; se vuelve a la anterior", "version", newVersion, "error", err, "salida", string(out))
+	_ = os.WriteFile(failedFile(root), []byte(newVersion), 0o644)
+	if rerr := selfupdate.Restore(exe); rerr != nil {
+		logger.Error("no se pudo restaurar la versión anterior", "error", rerr)
+	}
+}
+
+// updatedFile anota que Arca se actualizó sin ventana, para contarlo la próxima vez que se abra.
+func updatedFile(root string) string { return filepath.Join(root, "actualizado.txt") }
+
+func takeUpdated(root string) string {
+	b, err := os.ReadFile(updatedFile(root))
+	if err != nil {
+		return ""
+	}
+	os.Remove(updatedFile(root))
+	return strings.TrimSpace(string(b))
+}
+
 func failedFile(root string) string { return filepath.Join(root, "actualizacion-fallida.txt") }
 
 // newVersionOf saca la versión de la ruta apps/arca/<versión>/arca.exe.
