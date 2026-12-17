@@ -199,8 +199,20 @@ var funcs = template.FuncMap{
 	},
 	"seq":   func(n int) []int { return make([]int, n) },
 	"lower": strings.ToLower,
-	"add1":  func(n int) int { return n + 1 },
-	"sub1":  func(n int) int { return n - 1 },
+	// family y edition parten "Atta Ferretería" en "Atta" y "Ferretería".
+	"family":  func(name string) string { f, _, _ := strings.Cut(name, " "); return f },
+	"edition": func(name string) string { _, e, _ := strings.Cut(name, " "); return e },
+	// priceMain y priceSub parten "$1.500.000 · pago único" en el valor y la aclaración.
+	"priceMain": func(p string) string { m, _, _ := strings.Cut(p, "·"); return strings.TrimSpace(m) },
+	"priceSub":  func(p string) string { _, s, _ := strings.Cut(p, "·"); return strings.TrimSpace(s) },
+	"first": func(n int, xs []string) []string {
+		if len(xs) > n {
+			return xs[:n]
+		}
+		return xs
+	},
+	"add1": func(n int) int { return n + 1 },
+	"sub1": func(n int) int { return n - 1 },
 	// shots lista las capturas de un programa que vienen dentro de Arca (static/capturas/<id>-N.jpg),
 	// con el título de cada una (static/capturas/capturas.json).
 	"shots": func(id string) []shot {

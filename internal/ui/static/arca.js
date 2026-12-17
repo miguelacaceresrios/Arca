@@ -64,4 +64,22 @@
       document.querySelectorAll("details.ed[open]").forEach(function (o) { if (o !== d) o.open = false; });
     });
   });
+
+  // ¿Cuál es para tu negocio?: muestra la recomendación del negocio elegido.
+  var opts = document.querySelectorAll(".opt[data-rec]");
+  opts.forEach(function (b) {
+    b.addEventListener("click", function () {
+      opts.forEach(function (o) { o.classList.toggle("on", o === b); });
+      document.querySelectorAll(".rec").forEach(function (r) { r.hidden = r.id !== b.getAttribute("data-rec"); });
+      var empty = document.getElementById("rec-empty");
+      if (empty) empty.hidden = true;
+    });
+  });
+  // "Ver detalles": abre el programa en la lista.
+  document.querySelectorAll("[data-open]").forEach(function (a) {
+    a.addEventListener("click", function () {
+      var d = document.getElementById(a.getAttribute("data-open"));
+      if (d) d.open = true;
+    });
+  });
 })();
