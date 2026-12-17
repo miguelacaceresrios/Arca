@@ -18,6 +18,7 @@
     <form method="post" action="/codigos"><input type="hidden" name="t" value="{{$.Token}}"><input type="hidden" name="codigo" value="{{$.Code}}"><button class="btn primary lg">Activar estos programas</button></form>
     <a class="btn ghost" href="/codigos">Usar otro código</a>
   </div>
+  <p class="muted small">Al activar aceptas los <a href="/terminos">términos de uso y el tratamiento de datos</a>.</p>
 </section>
 {{else}}
 <form method="post" action="/codigos" class="box">

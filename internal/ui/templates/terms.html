@@ -1,0 +1,42 @@
+{{define "terms"}}{{template "head" .}}
+<main class="narrow legal">
+<header class="page-head">
+  <p class="kicker">Condiciones</p>
+  <h1>Términos de uso <span class="dim">y tus datos</span></h1>
+  <p class="muted">Lo esencial, en palabras simples. Aplica a Arca y a los programas que instalas con él (Atta y los demás).</p>
+</header>
+
+<section class="panel">
+  <h2>Tu licencia</h2>
+  <ul>
+    <li><b>Pago único.</b> Pagas una vez por cada programa y lo puedes usar sin límite de tiempo, salvo que tu código diga una fecha de vencimiento.</li>
+    <li><b>Un código por equipo.</b> El código de activación solo sirve en el computador para el que se emitió. Si formateas o cambias de computador, escríbenos con el código del equipo nuevo y te lo pasamos, con los mismos programas que compraste.</li>
+    <li><b>Actualizaciones.</b> Las mejoras y correcciones de la versión que compraste llegan sin costo por Arca.</li>
+    <li><b>No está permitido</b> copiar, revender ni compartir los códigos, ni modificar los programas para saltarse la activación.</li>
+  </ul>
+</section>
+
+<section class="panel">
+  <h2>Tus datos y los de tus clientes</h2>
+  <ul>
+    <li><b>Todo se guarda en tu computador.</b> Ventas, productos, clientes, fiado y caja quedan en este equipo. Isometrical Digital Solutions no recibe ni ve esa información.</li>
+    <li><b>Qué usa internet:</b> Arca solo descarga el catálogo de programas y sus actualizaciones. No envía tus ventas ni los datos de tus clientes.</li>
+    <li><b>El código del equipo</b> lo envías tú cuando compras, para emitir tu activación. Con él solo anotamos a quién se le vendió (nombre o razón social, NIT y programas).</li>
+    <li><b>Los datos de tus clientes son tu responsabilidad.</b> Si guardas nombres, cédulas o teléfonos de tus clientes, en Colombia aplica la Ley 1581 de 2012 de protección de datos: pídeles autorización, úsalos solo para tu negocio y atiende si piden corregirlos o borrarlos.</li>
+    <li><b>Haz copias.</b> El programa guarda copias de seguridad, pero si el disco del computador se daña sin una copia guardada aparte, la información se puede perder.</li>
+  </ul>
+</section>
+
+<section class="panel">
+  <h2>Soporte y responsabilidad</h2>
+  <ul>
+    <li><b>Soporte</b> por WhatsApp o correo{{with .Contact}}{{with .Name}} con {{.}}{{end}}{{end}}, en horario hábil.</li>
+    <li>Los programas se entregan funcionando y se corrigen los errores que reportes, pero no reemplazan a tu contador. Revisa los reportes antes de presentarlos a la DIAN o a la UIAF.</li>
+    <li><b>Los programas no generan factura electrónica DIAN.</b> Si tu negocio está obligado a facturar electrónicamente, necesitas además un proveedor de facturación.</li>
+  </ul>
+</section>
+
+<p class="muted small">Al activar un código aceptas estas condiciones. Isometrical Digital Solutions · Colombia.</p>
+<p><a href="/">← Volver a los programas</a></p>
+</main>
+{{template "foot" .}}{{end}}

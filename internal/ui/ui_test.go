@@ -362,3 +362,11 @@ func TestGreeting(t *testing.T) {
 		}
 	}
 }
+
+func TestTermsPage(t *testing.T) {
+	e := newEnv(t, "")
+	_, body := e.get("/terminos")
+	must(t, body, "Términos de uso", "Ley 1581", "Un código por equipo", "no generan factura electrónica")
+	_, body = e.get("/")
+	must(t, body, `href="/terminos"`)
+}

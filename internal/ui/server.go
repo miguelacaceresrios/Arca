@@ -281,6 +281,7 @@ func (s *Server) routes() {
 	s.mux.HandleFunc("GET /{$}", s.home)
 	s.mux.HandleFunc("GET /codigos", s.codesPage)
 	s.mux.HandleFunc("GET /ajustes", s.settingsPage)
+	s.mux.HandleFunc("GET /terminos", s.termsPage)
 	s.mux.HandleFunc("POST /codigos", s.codesAdd)
 	s.mux.HandleFunc("POST /buscar", s.rescan)
 	s.mux.HandleFunc("POST /carpeta", s.chooseDir)
@@ -708,6 +709,14 @@ func returnTo(r *http.Request) string {
 		return "/ajustes"
 	}
 	return "/"
+}
+
+// termsPage son las condiciones de uso y el tratamiento de datos, dentro de Arca para leerlas sin internet.
+func (s *Server) termsPage(w http.ResponseWriter, r *http.Request) {
+	s.mu.Lock()
+	data := map[string]any{"Page": "terminos", "Contact": s.contact}
+	s.mu.Unlock()
+	s.render(w, "terms", data)
 }
 
 // settingsPage reúne lo que no es comprar ni abrir: de dónde salen los programas, el código del
