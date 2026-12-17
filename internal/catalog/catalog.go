@@ -5,7 +5,9 @@ package catalog
 
 import (
 	"crypto/ed25519"
+	"crypto/sha256"
 	"encoding/base64"
+	"encoding/binary"
 	"encoding/json"
 	"errors"
 	"fmt"
@@ -68,8 +70,38 @@ type App struct {
 	Features    []string `json:"incluye,omitempty"` // hasta 4 frases cortas
 	Price       string   `json:"precio,omitempty"`  // "Pago único · sin mensualidad" o el valor
 
+	// Gradual, si está, limita a qué equipos les llega sola esta versión: primero a unos pocos,
+	// y si no hay quejas se sube el porcentaje. Instalarla a mano siempre se puede.
+	Gradual *Gradual `json:"gradual,omitempty"`
+
 	Args     []string           `json:"argumentos,omitempty"`
 	Packages map[string]Package `json:"paquetes"`
+}
+
+// Gradual es una actualización por etapas.
+type Gradual struct {
+	Percent  int      `json:"porcentaje"`        // 0 a 100: parte de los equipos que la reciben sola
+	Machines []string `json:"equipos,omitempty"` // equipos que la reciben siempre (clientes de confianza)
+}
+
+// AutoFor indica si esta versión se le instala sola al equipo. Cada equipo cae siempre en el
+// mismo lugar de la fila para una misma app y versión, así subir de 10 % a 50 % solo agrega
+// equipos, nunca cambia a quién ya le llegó.
+func (a App) AutoFor(machine string) bool {
+	g := a.Gradual
+	if g == nil || g.Percent >= 100 {
+		return true
+	}
+	for _, m := range g.Machines {
+		if strings.EqualFold(strings.TrimSpace(m), machine) {
+			return true
+		}
+	}
+	if g.Percent <= 0 || machine == "" {
+		return false
+	}
+	h := sha256.Sum256([]byte(strings.ToUpper(machine) + "|" + a.ID + "|" + a.Version))
+	return int(binary.BigEndian.Uint16(h[:2]))%100 < g.Percent
 }
 
 // Package es el archivo .zip de una app para una plataforma.
@@ -143,6 +175,9 @@ func (c *Catalog) Validate() error {
 			return fmt.Errorf("app repetida: %s", a.ID)
 		}
 		seen[a.ID] = true
+		if g := a.Gradual; g != nil && (g.Percent < 0 || g.Percent > 100 || len(g.Machines) > 200) {
+			return fmt.Errorf("%s: el porcentaje gradual va de 0 a 100", a.ID)
+		}
 		if strings.TrimSpace(a.Name) == "" || len(a.Name) > 80 || len(a.Description) > 600 || len(a.Notes) > 2000 {
 			return fmt.Errorf("%s: nombre o textos inválidos", a.ID)
 		}

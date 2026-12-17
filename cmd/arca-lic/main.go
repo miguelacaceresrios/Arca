@@ -67,6 +67,7 @@ func usage() {
   arca-lic verificar  -codigo "ARCA1...." [-publica <base64>]
   arca-lic empaquetar -carpeta <carpeta con la app> -salida <archivo.zip>
   arca-lic catalogo   -fuente catalogo-fuente.json -paquetes <carpeta con los .zip> [-llave arca-privada.key]
+                      [-porcentaje 0-100] [-equipos XXXX-...,YYYY-...]   actualización por etapas
 
 Lo emitido se anota en licencias-emitidas.csv, junto a la llave (respáldalos juntos).
 La llave privada vale plata: con ella cualquiera emite códigos. Nunca la subas a git.
@@ -354,6 +355,8 @@ func cmdCatalog(args []string) error {
 	src := fs.String("fuente", "catalogo-fuente.json", "catálogo sin hashes")
 	dir := fs.String("paquetes", "paquetes", "carpeta con los .zip; ahí se escriben catalogo.json y catalogo.sig")
 	path := fs.String("llave", "arca-privada.key", "llave privada")
+	pct := fs.Int("porcentaje", -1, "actualización por etapas: parte de los equipos (0-100) a los que les llega sola; -1 deja lo de la fuente")
+	machines := fs.String("equipos", "", "con -porcentaje: equipos que la reciben siempre, separados por coma")
 	fs.Parse(args)
 	priv, err := loadKey(*path)
 	if err != nil {
@@ -371,6 +374,21 @@ func cmdCatalog(args []string) error {
 		c.V = 1
 	}
 	c.Published = time.Now().Format(time.RFC3339)
+	if *pct >= 0 {
+		var ms []string
+		for _, m := range strings.Split(*machines, ",") {
+			if m = strings.TrimSpace(m); m != "" {
+				ms = append(ms, m)
+			}
+		}
+		for i := range c.Apps {
+			if *pct >= 100 && len(ms) == 0 {
+				c.Apps[i].Gradual = nil
+			} else {
+				c.Apps[i].Gradual = &catalog.Gradual{Percent: *pct, Machines: ms}
+			}
+		}
+	}
 	for i := range c.Apps {
 		for plat, p := range c.Apps[i].Packages {
 			sum, size, err := hashFile(filepath.Join(*dir, filepath.Base(p.File)))

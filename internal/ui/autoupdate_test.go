@@ -28,6 +28,14 @@ func TestAutoUpdateInstallsNewVersionAndLeavesNews(t *testing.T) {
 
 	e.repo.Cat.Contact = &catalog.Contact{WhatsApp: "573001234567"}
 	app.Version, app.Notes = "1.1.0", "Logo en la tirilla."
+	// Por etapas y sin que le toque a este equipo: no se instala sola.
+	app.Gradual = &catalog.Gradual{Percent: 0}
+	e.repo.Add(t, app, "cicada.exe", testkit.Zip(t, map[string]string{"cicada.exe": "v2"}))
+	if got := e.srv.AutoUpdate(context.Background()); len(got) != 0 {
+		t.Fatalf("se instaló sola una versión que todavía no le tocaba: %v", got)
+	}
+	// Cliente de confianza: le llega primero.
+	app.Gradual = &catalog.Gradual{Percent: 0, Machines: []string{machine}}
 	e.repo.Add(t, app, "cicada.exe", testkit.Zip(t, map[string]string{"cicada.exe": "v2"}))
 	if got := e.srv.AutoUpdate(context.Background()); len(got) != 1 || got[0] != "cicada" {
 		t.Fatalf("actualizadas = %v", got)

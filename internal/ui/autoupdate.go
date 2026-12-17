@@ -70,6 +70,10 @@ func (s *Server) AutoUpdate(ctx context.Context) []string {
 		if a.Paid && !s.entitled(id) {
 			continue // sin código vigente no se abre; ya la actualizará cuando lo tenga
 		}
+		if !o.App.AutoFor(s.cfg.Machine) {
+			s.log.Info("versión nueva en etapas; a este equipo todavía no le toca", "app", id, "version", o.App.Version)
+			continue
+		}
 		if ctx.Err() != nil {
 			break
 		}
@@ -138,7 +142,7 @@ func (s *Server) writeAppInfo(id string, change func(*AppInfo)) {
 // la ruta de su ejecutable y su versión. No cambia el Arca que corre: eso lo hace main al salir.
 func (s *Server) DownloadSelf(ctx context.Context) (exe, version string, ok bool) {
 	o, ok := s.selfOffer()
-	if !ok {
+	if !ok || !o.App.AutoFor(s.cfg.Machine) {
 		return "", "", false
 	}
 	if err := s.mgr.Install(ctx, o.Src, o.App, nil); err != nil {
