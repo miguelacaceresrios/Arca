@@ -126,6 +126,11 @@ func main() {
 	if *openFlag != "" {
 		err := srv.Open(*openFlag)
 		if err == nil {
+			// La app ya está abierta. Sin mostrarse, Arca revisa si hay versión nueva y la deja
+			// instalada para la próxima vez. El internet de pueblo es lento: hay tiempo de sobra.
+			ctx, cancel := context.WithTimeout(context.Background(), 20*time.Minute)
+			defer cancel()
+			srv.AutoUpdate(ctx)
 			return
 		}
 		logger.Warn("no se pudo abrir desde el acceso directo", "app", *openFlag, "error", err)
@@ -163,7 +168,7 @@ func main() {
 	serveErr := make(chan error, 1)
 	go func() { serveErr <- httpSrv.Serve(ln) }()
 	logger.Info("Arca escuchando", "url", url, "version", version, "datos", root)
-	go srv.Refresh(context.Background())
+	go srv.AutoUpdate(context.Background())
 
 	if !*noUI && !*resume {
 		if err := platform.OpenUI(url, platform.UIOptions{ProfileDir: filepath.Join(root, "navegador")}); err != nil {
