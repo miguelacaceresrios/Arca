@@ -24,6 +24,7 @@ import (
 	"os/user"
 	"path/filepath"
 	"sort"
+	"strconv"
 	"strings"
 	"sync"
 	"sync/atomic"
@@ -206,6 +207,9 @@ var funcs = template.FuncMap{
 	// priceMain y priceSub parten "$1.500.000 · pago único" en el valor y la aclaración.
 	"priceMain": func(p string) string { m, _, _ := strings.Cut(p, "·"); return strings.TrimSpace(m) },
 	"priceSub":  func(p string) string { _, s, _ := strings.Cut(p, "·"); return strings.TrimSpace(s) },
+	// discounted aplica el descuento al precio ("$1.500.000 · pago único" -> "$1.275.000").
+	// Vacío si el precio no trae un número o no hay descuento.
+	"discounted": discounted,
 	"first": func(n int, xs []string) []string {
 		if len(xs) > n {
 			return xs[:n]
@@ -701,9 +705,13 @@ func (s *Server) home(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	s.mu.Lock()
+	promo, off := s.activePromo(), 0
+	if promo != nil {
+		off = promo.Percent
+	}
 	data := map[string]any{"Mine": mine, "Other": other, "Sources": s.sources, "Scanning": s.scanning,
 		"Scanned": !s.scannedAt.IsZero(), "ExtraDir": s.extraDir, "Machine": s.cfg.Machine, "Contact": s.contact,
-		"Webs": webPlans, "Promo": s.activePromo(), "Custom": customPlans, "Extras": softwareExtras, "Compare": compareRows}
+		"Webs": webPlans, "Promo": promo, "Off": off, "Custom": customPlans, "Extras": softwareExtras, "Compare": compareRows}
 	customer := ""
 	if ent, err := s.wallet.Entitlements(s.cfg.PublicKey, s.cfg.Machine, s.cfg.Now()); err == nil && len(ent.Valid) > 0 {
 		customer = ent.Valid[0].Customer
@@ -1020,4 +1028,30 @@ func (s *Server) activePromo() *promoView {
 		v.UntilText = fmt.Sprintf("%d de %s", end.Day(), meses[end.Month()-1])
 	}
 	return v
+}
+
+// discounted calcula el precio con descuento, redondeado a mil, con puntos de miles.
+func discounted(price string, pct int) string {
+	main, _, _ := strings.Cut(price, "·")
+	var n int64
+	digits := 0
+	for _, r := range main {
+		if r >= '0' && r <= '9' {
+			n = n*10 + int64(r-'0')
+			digits++
+		}
+	}
+	if pct <= 0 || pct >= 100 || digits == 0 || digits > 15 {
+		return ""
+	}
+	v := (n*int64(100-pct)/100 + 500) / 1000 * 1000
+	s := strconv.FormatInt(v, 10)
+	var b strings.Builder
+	for i, r := range s {
+		if i > 0 && (len(s)-i)%3 == 0 {
+			b.WriteByte('.')
+		}
+		b.WriteRune(r)
+	}
+	return "$" + b.String()
 }

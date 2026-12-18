@@ -481,3 +481,10 @@ body > footer a { color: inherit; }
 .col.on .cell small { color: var(--muted); }
 .cell div { font-weight: 700; font-size: 14px; }
 @media (max-width: 720px) { .cgrid { grid-template-columns: 1fr; } }
+
+/* Precio con descuento de la promo */
+.ed-price .was, .rec .pr s { display: block; font-size: 14px; font-weight: 600; color: var(--muted); text-decoration: line-through; text-decoration-color: #ff4d1c; text-decoration-thickness: 2px; }
+.rec .pr s { display: inline; font-size: 18px; }
+.ed-price .off-sub { color: #c2410c; }
+.off { display: inline-block; padding: 2px 7px; border-radius: 6px; background: #ff5a1f; color: #fff; font-size: 12px; font-weight: 800; letter-spacing: .02em; }
+.rec .pr .off { align-self: center; font-size: 13px; }

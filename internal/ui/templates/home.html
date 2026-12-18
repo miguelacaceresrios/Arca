@@ -46,7 +46,7 @@
   <div class="pane" id="pane-sw" role="tabpanel">
   <p class="lead">{{if .Mine}}Los que ya tienes aparecen primero. {{end}}Lo pagas una vez y es tuyo. Funciona sin internet y guarda copia de tu información.</p>
   {{if or .Mine .Other}}
-  <div class="eds">{{range $i, $c := .Mine}}{{template "card" (dict "C" $c "Open" (eq $i 0) "Token" $.Token "Contact" $.Contact "Machine" $.Machine "Extras" $.Extras)}}{{end}}{{range $i, $c := .Other}}{{template "card" (dict "C" $c "Open" (and (not $.Mine) (eq $i 0)) "Token" $.Token "Contact" $.Contact "Machine" $.Machine "Extras" $.Extras)}}{{end}}</div>
+  <div class="eds">{{range $i, $c := .Mine}}{{template "card" (dict "C" $c "Open" (eq $i 0) "Token" $.Token "Contact" $.Contact "Machine" $.Machine "Extras" $.Extras "Off" $.Off)}}{{end}}{{range $i, $c := .Other}}{{template "card" (dict "C" $c "Open" (and (not $.Mine) (eq $i 0)) "Token" $.Token "Contact" $.Contact "Machine" $.Machine "Extras" $.Extras "Off" $.Off)}}{{end}}</div>
   {{else if .Scanned}}
   <div class="empty"><p>{{if .Mine}}Ya tienes todos los programas del catálogo.{{else}}Todavía no hay catálogo. Conéctate a internet o pon la memoria USB con la carpeta <b>ArcaPaquetes</b> y busca de nuevo en <a href="/ajustes">Ajustes</a>.{{end}}</p></div>
   {{end}}
@@ -100,7 +100,7 @@
         {{range .Other}}{{if and .Paid (not .Entitled)}}<div class="rec" id="rec-{{.ID}}" hidden>
           {{template "kick"}}
           <h3>{{family .Name}} <span>{{edition .Name}}</span></h3>
-          <div class="pr">{{with .Price}}<b>{{priceMain .}}</b><small>{{priceSub .}}</small>{{else}}<b>Pago único</b><small>sin mensualidad</small>{{end}}</div>
+          <div class="pr">{{$d := discounted .Price $.Off}}{{if $d}}<s>{{priceMain .Price}}</s><b>{{$d}}</b><span class="off">-{{$.Off}}%</span>{{else}}{{with .Price}}<b>{{priceMain .}}</b><small>{{priceSub .}}</small>{{else}}<b>Pago único</b><small>sin mensualidad</small>{{end}}{{if $.Off}}<span class="off">-{{$.Off}}%</span>{{end}}{{end}}</div>
           {{if .Features}}<ul class="why">{{range first 3 .Features}}<li><i>✓</i>{{.}}</li>{{end}}</ul>{{end}}
           <div class="acts">
             {{if and $.Contact $.Contact.WhatsApp}}<a class="btn primary arrow" href="{{wa $.Contact.WhatsApp .Name $.Machine}}" target="_blank" rel="noopener">Lo quiero <i>{{template "arrow"}}</i></a>{{else}}<a class="btn primary arrow" href="#adquirir">Lo quiero <i>{{template "arrow"}}</i></a>{{end}}
@@ -169,7 +169,7 @@
 <details class="ed{{if $c.Installed}} mine{{end}}" id="app-{{$c.ID}}"{{if or .Open $c.Job}} open{{end}}>
   <summary>
     <span class="ed-name">{{family $c.Name}}{{with edition $c.Name}} <span>{{.}}</span>{{end}}</span>
-    <span class="ed-price">{{if $c.Installed}}<span class="ok">Instalado</span><small>{{if $c.Business}}para {{lower $c.Business}}{{end}}</small>{{else if $c.Paid}}{{with $c.Price}}{{priceMain .}}<small>{{priceSub .}}</small>{{else}}Pago único<small>sin mensualidad</small>{{end}}{{else}}Gratis<small>{{if $c.Business}}para {{lower $c.Business}}{{end}}</small>{{end}}</span>
+    <span class="ed-price">{{if $c.Installed}}<span class="ok">Instalado</span><small>{{if $c.Business}}para {{lower $c.Business}}{{end}}</small>{{else if $c.Paid}}{{template "price" (dict "P" $c.Price "Off" .Off "Entitled" $c.Entitled)}}{{else}}Gratis<small>{{if $c.Business}}para {{lower $c.Business}}{{end}}</small>{{end}}</span>
     <span class="ed-toggle" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg></span>
   </summary>
   <div class="ed-panel">
@@ -208,6 +208,7 @@
 </details>
 {{end}}
 
+{{define "price"}}{{$d := ""}}{{if not .Entitled}}{{$d = discounted .P .Off}}{{end}}{{if $d}}<span class="was">{{priceMain .P}}</span>{{$d}}<small class="off-sub">-{{.Off}}% · {{priceSub .P}}</small>{{else}}{{with .P}}{{priceMain .}}<small>{{if and $.Off (not $.Entitled)}}<span class="off">-{{$.Off}}%</span> {{end}}{{priceSub .}}</small>{{else}}Pago único<small>{{if and .Off (not .Entitled)}}<span class="off">-{{.Off}}%</span> {{end}}sin mensualidad</small>{{end}}{{end}}{{end}}
 {{define "kick"}}<div class="kick"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>Te recomendamos</div>{{end}}
 {{define "arrow"}}<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg>{{end}}
 

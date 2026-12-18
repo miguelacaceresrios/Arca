@@ -64,6 +64,7 @@ type Promo struct {
 	Button  string `json:"boton,omitempty"`   // texto del botón; por defecto "Lo quiero"
 	Message string `json:"mensaje,omitempty"` // mensaje de WhatsApp ya escrito
 	Until   string `json:"hasta,omitempty"`   // AAAA-MM-DD, último día; vacío = sin fecha
+	Percent int    `json:"porcentaje,omitempty"` // descuento sobre los programas pagos (1-90); 0 = no tacha precios
 }
 
 // Active dice si la promo se muestra hoy (hasta el final del día "hasta").
@@ -197,6 +198,9 @@ func (c *Catalog) Validate() error {
 		}
 		if len(p.Badge) > 12 || len(p.Title) > 60 || len(p.Text) > 200 || len(p.Button) > 24 || len(p.Message) > 300 {
 			return errors.New("promo: textos demasiado largos (insignia 12, titulo 60, texto 200, boton 24, mensaje 300)")
+		}
+		if p.Percent < 0 || p.Percent > 90 {
+			return fmt.Errorf("promo: porcentaje entre 0 y 90, no %d", p.Percent)
 		}
 		if p.Until != "" {
 			if _, err := time.Parse("2006-01-02", p.Until); err != nil {
