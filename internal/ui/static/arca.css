@@ -424,3 +424,32 @@ body > footer a { color: inherit; }
 .promo-text span { color: #b9b2a8; font-weight: 600; }
 .promo .btn.arrow i { background: var(--tint); }
 @media (max-width: 720px) { .promo { flex-wrap: wrap; } .promo .btn { width: 100%; justify-content: space-between; } }
+
+/* Asesor en dos pasos + comparación completa */
+.steps { display: flex; flex-direction: column; gap: 14px; align-self: start; }
+.step.locked { opacity: .35; pointer-events: none; }
+.steps .step { align-self: stretch; }
+.opts.one { grid-template-columns: 1fr; }
+.opts[hidden] { display: none; }
+.opt small { display: block; font-size: 13px; color: #b9b2a8; font-weight: 500; }
+.opt.on small { color: var(--muted); }
+.ed-kv li b.mono { font-family: var(--mono); font-weight: 500; font-variant-numeric: tabular-nums; }
+.full { margin-top: 16px; border-radius: 14px; background: #2a2622; }
+.full > summary { list-style: none; cursor: pointer; display: flex; justify-content: center; align-items: center; gap: 10px; padding: 14px; font-weight: 600; color: #ddd6cc; }
+.full > summary::-webkit-details-marker { display: none; }
+.toggle-sm { width: 26px; height: 26px; border-radius: 7px; background: #3a342e; display: grid; place-items: center; transition: transform .35s; }
+.toggle-sm svg { width: 14px; height: 14px; }
+.full[open] .toggle-sm { transform: rotate(180deg); }
+.cgrid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; padding: 0 10px 10px; }
+.col { background: #35302b; border-radius: 14px; padding: 6px; display: flex; flex-direction: column; gap: 4px; transition: background .2s; }
+.col.on { background: var(--surface); color: var(--ink); }
+.ch { padding: 12px 10px 8px; }
+.ch b { font-size: 19px; }
+.ch em { display: block; font-style: normal; font-size: 13px; color: #b9b2a8; }
+.col.on .ch em { color: var(--muted); }
+.cell { background: #403a34; border-radius: 9px; padding: 9px 10px; }
+.col.on .cell { background: var(--paper); }
+.cell small { display: block; font-size: 11.5px; font-weight: 600; color: #a8a199; }
+.col.on .cell small { color: var(--muted); }
+.cell div { font-weight: 700; font-size: 14px; }
+@media (max-width: 720px) { .cgrid { grid-template-columns: 1fr; } }

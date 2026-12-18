@@ -35,7 +35,7 @@
   <div class="pane" id="pane-sw" role="tabpanel">
   <p class="lead">{{if .Mine}}Los que ya tienes aparecen primero. {{end}}Lo pagas una vez y es tuyo. Funciona sin internet y guarda copia de tu información.</p>
   {{if or .Mine .Other}}
-  <div class="eds">{{range $i, $c := .Mine}}{{template "card" (dict "C" $c "Open" (eq $i 0) "Token" $.Token "Contact" $.Contact "Machine" $.Machine)}}{{end}}{{range $i, $c := .Other}}{{template "card" (dict "C" $c "Open" (and (not $.Mine) (eq $i 0)) "Token" $.Token "Contact" $.Contact "Machine" $.Machine)}}{{end}}</div>
+  <div class="eds">{{range $i, $c := .Mine}}{{template "card" (dict "C" $c "Open" (eq $i 0) "Token" $.Token "Contact" $.Contact "Machine" $.Machine "Extras" $.Extras)}}{{end}}{{range $i, $c := .Other}}{{template "card" (dict "C" $c "Open" (and (not $.Mine) (eq $i 0)) "Token" $.Token "Contact" $.Contact "Machine" $.Machine "Extras" $.Extras)}}{{end}}</div>
   {{else if .Scanned}}
   <div class="empty"><p>{{if .Mine}}Ya tienes todos los programas del catálogo.{{else}}Todavía no hay catálogo. Conéctate a internet o pon la memoria USB con la carpeta <b>ArcaPaquetes</b> y busca de nuevo en <a href="/ajustes">Ajustes</a>.{{end}}</p></div>
   {{end}}
@@ -66,32 +66,70 @@
 </section>
 
 
-{{if .Other}}{{$buy := false}}{{range .Other}}{{if and .Paid (not .Entitled)}}{{$buy = true}}{{end}}{{end}}{{if $buy}}
 <section class="block advisor-wrap" aria-labelledby="conviene">
   <div class="compare">
-    <div class="c-head"><h2 id="conviene">¿Cuál es para tu negocio?</h2><p class="sub">Toca tu tipo de negocio y te decimos qué programa te sirve y cuánto cuesta.</p></div>
+    <div class="c-head"><h2 id="conviene">¿Cuál me conviene?</h2><p class="sub">Responde dos preguntas y te decimos exactamente qué necesitas y cuánto cuesta.</p></div>
     <div class="advisor">
-      <div class="step"><div class="sn"><i>1</i>¿Qué tipo de negocio tienes?</div>
-        <div class="opts">{{range .Other}}{{if and .Paid (not .Entitled)}}<button class="opt" type="button" data-rec="rec-{{.ID}}"><span class="oi">{{template "bizicon" .Icon}}</span><span><b>{{if .Business}}{{.Business}}{{else}}{{.Name}}{{end}}</b></span></button>{{end}}{{end}}</div>
+      <div class="steps">
+        <div class="step"><div class="sn"><i>1</i>¿Qué necesitas?</div>
+          <div class="opts one">
+            <button class="opt" type="button" data-need="sw"><span class="oi">{{template "bizicon" "app"}}</span><span><b>Un programa para mi negocio</b><small>Ventas, inventario y caja</small></span></button>
+            <button class="opt" type="button" data-need="web"><span class="oi">{{template "bizicon" "globe"}}</span><span><b>Una página web</b><small>Que me encuentren en internet</small></span></button>
+            <button class="opt" type="button" data-need="med"><span class="oi">{{template "bizicon" "tool"}}</span><span><b>Algo especial</b><small>Que no está en la lista</small></span></button>
+          </div>
+        </div>
+        <div class="step locked" id="step2"><div class="sn"><i>2</i><span id="q2">¿Qué tipo de negocio tienes?</span></div>
+          <div class="opts" data-group="sw" data-q="¿Qué tipo de negocio tienes?" hidden>{{range .Other}}{{if and .Paid (not .Entitled)}}<button class="opt" type="button" data-rec="rec-{{.ID}}"><span class="oi">{{template "bizicon" .Icon}}</span><span><b>{{if .Business}}{{.Business}}{{else}}{{.Name}}{{end}}</b></span></button>{{end}}{{end}}</div>
+          <div class="opts one" data-group="web" data-q="¿Qué quieres que hagan tus clientes?" hidden>{{range .Webs}}<button class="opt" type="button" data-rec="rec-web-{{.Name}}"><span class="oi">{{template "bizicon" .Icon}}</span><span><b>{{.Goal}}</b><small>{{.GoalSub}}</small></span></button>{{end}}</div>
+          <div class="opts one" data-group="med" data-q="¿Para qué lo necesitas?" hidden>{{range .Custom}}<button class="opt" type="button" data-rec="rec-med-{{.ID}}"><span class="oi">{{template "bizicon" .Icon}}</span><span><b>{{.Goal}}</b><small>{{.GoalSub}}</small></span></button>{{end}}</div>
+        </div>
       </div>
       <div class="result">
-        <div class="empty" id="rec-empty"><div class="ring">{{template "arrow"}}</div><b>Tu recomendación aparece aquí</b><span>Elige tu negocio a la izquierda</span></div>
+        <div class="empty" id="rec-empty"><div class="ring">{{template "arrow"}}</div><b>Tu recomendación aparece aquí</b><span>Elige una opción a la izquierda</span></div>
         {{range .Other}}{{if and .Paid (not .Entitled)}}<div class="rec" id="rec-{{.ID}}" hidden>
-          <div class="kick"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>Te recomendamos</div>
+          {{template "kick"}}
           <h3>{{family .Name}} <span>{{edition .Name}}</span></h3>
           <div class="pr">{{with .Price}}<b>{{priceMain .}}</b><small>{{priceSub .}}</small>{{else}}<b>Pago único</b><small>sin mensualidad</small>{{end}}</div>
           {{if .Features}}<ul class="why">{{range first 3 .Features}}<li><i>✓</i>{{.}}</li>{{end}}</ul>{{end}}
           <div class="acts">
             {{if and $.Contact $.Contact.WhatsApp}}<a class="btn primary arrow" href="{{wa $.Contact.WhatsApp .Name $.Machine}}" target="_blank" rel="noopener">Lo quiero <i>{{template "arrow"}}</i></a>{{else}}<a class="btn primary arrow" href="#adquirir">Lo quiero <i>{{template "arrow"}}</i></a>{{end}}
-            <a class="btn ghost2" href="#app-{{.ID}}" data-open="app-{{.ID}}">Ver detalles</a>
+            <a class="btn ghost2" href="#programas" data-tabgo="pane-sw" data-open="app-{{.ID}}">Ver detalles</a>
           </div>
           <p class="trust">Te respondemos por WhatsApp. Sin compromiso.</p>
         </div>{{end}}{{end}}
+        {{range .Webs}}<div class="rec" id="rec-web-{{.Name}}" hidden>
+          {{template "kick"}}
+          <h3>Web <span>{{.Name}}</span></h3>
+          <div class="pr"><b>{{.Price}}</b><small>lista en {{.Days}}</small></div>
+          <ul class="why">{{range .Why}}<li><i>✓</i>{{.}}</li>{{end}}</ul>
+          <div class="acts">
+            {{if and $.Contact $.Contact.WhatsApp}}<a class="btn primary arrow" href="{{waMsg $.Contact.WhatsApp (print "Hola, quiero una página web, el paquete " .Name ".")}}" target="_blank" rel="noopener">Lo quiero <i>{{template "arrow"}}</i></a>{{else}}<a class="btn primary arrow" href="#adquirir">Lo quiero <i>{{template "arrow"}}</i></a>{{end}}
+            <a class="btn ghost2" href="#programas" data-tabgo="pane-web">Ver detalles</a>
+          </div>
+          <p class="trust">Te respondemos por WhatsApp. Sin compromiso.</p>
+        </div>{{end}}
+        {{range .Custom}}<div class="rec" id="rec-med-{{.ID}}" hidden>
+          {{template "kick"}}
+          <h3>{{.Family}} <span>{{.Kind}}</span></h3>
+          <div class="pr"><b>{{.Price}}</b><small>{{.Per}}</small></div>
+          <ul class="why">{{range .Why}}<li><i>✓</i>{{.}}</li>{{end}}</ul>
+          <div class="acts">
+            {{if and $.Contact $.Contact.WhatsApp}}<a class="btn primary arrow" href="{{waMsg $.Contact.WhatsApp (print "Hola, me interesa un " .Family " " .Kind ". ¿Hablamos?")}}" target="_blank" rel="noopener">Lo quiero <i>{{template "arrow"}}</i></a>{{else}}<a class="btn primary arrow" href="#adquirir">Lo quiero <i>{{template "arrow"}}</i></a>{{end}}
+            <a class="btn ghost2" href="#programas" data-tabgo="pane-med" data-open="med-{{.ID}}">Ver detalles</a>
+          </div>
+          <p class="trust">Te respondemos por WhatsApp. Sin compromiso.</p>
+        </div>{{end}}
       </div>
     </div>
+    <details class="full"><summary>Ver la comparación completa <span class="toggle-sm" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg></span></summary>
+      <div class="cgrid">
+        <div class="col" data-col="sw"><div class="ch"><b>Programas</b><em>Lo pagas una vez</em></div>{{range .Compare}}<div class="cell"><small>{{.K}}</small><div>{{index .V 0}}</div></div>{{end}}</div>
+        <div class="col" data-col="web"><div class="ch"><b>Páginas web</b><em>Precio fijo</em></div>{{range .Compare}}<div class="cell"><small>{{.K}}</small><div>{{index .V 1}}</div></div>{{end}}</div>
+        <div class="col" data-col="med"><div class="ch"><b>A medida</b><em>Pago mensual</em></div>{{range .Compare}}<div class="cell"><small>{{.K}}</small><div>{{index .V 2}}</div></div>{{end}}</div>
+      </div>
+    </details>
   </div>
 </section>
-{{end}}{{end}}
 <section class="block" id="adquirir" aria-labelledby="como">
   <div class="buy">
     <p class="kicker">¿Quieres un programa?</p>
@@ -127,12 +165,13 @@
     {{with $c.Description}}<p class="ed-pitch">{{.}}</p>{{end}}
     {{template "sample" $c.Icon}}
     {{if $c.Features}}<div class="ed-box"><h4>Te resuelve</h4><ul class="ed-feat">{{range $c.Features}}<li>{{.}}</li>{{end}}</ul></div>{{end}}
-    <div class="ed-box ed-wide"><h4>Incluye</h4><ul class="ed-kv">
+    <div class="ed-box{{if not (and $c.Paid .Extras)}} ed-wide{{end}}"><h4>Incluye</h4><ul class="ed-kv{{if and $c.Paid .Extras}} one{{end}}">
       <li>Licencia<span>{{if $c.Paid}}1 equipo, para siempre{{else}}gratis{{end}}</span></li>
       <li>Instalación<span>tú mismo, con la guía</span></li>
       <li>Mejoras<span>llegan solas, sin costo</span></li>
       <li>Ayuda<span>por WhatsApp</span></li>
     </ul></div>
+    {{if and $c.Paid .Extras}}<div class="ed-box"><h4>Opcional</h4><ul class="ed-kv one">{{range .Extras}}<li>{{.K}}<b class="mono">{{.V}}</b></li>{{end}}</ul></div>{{end}}
     {{if $c.Update}}<p class="update ed-wide"><b>Mejora lista</b>{{with $c.Notes}} — {{.}}{{end}}</p>{{end}}
     {{with $c.Job}}{{if not .Finished}}<a class="progress ed-wide" href="/tarea/{{$c.ID}}"><progress max="100" value="{{pct .Done .Total}}"></progress><em>Instalando… {{pct .Done .Total}}%</em></a>{{else if .Err}}<p class="error small ed-wide">No se pudo instalar. {{.Err}}</p>{{end}}{{end}}
     <div class="ed-buy">
@@ -158,6 +197,7 @@
 </details>
 {{end}}
 
+{{define "kick"}}<div class="kick"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>Te recomendamos</div>{{end}}
 {{define "arrow"}}<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg>{{end}}
 
 {{/* Ejemplos de lo que se ve en cada programa: dicen más que una captura. Son ilustrativos. */}}
@@ -179,4 +219,4 @@
 <tr><td>0160</td><td>Taladro percutor</td><td class="off">vencido</td></tr></tbody></table></div>
 {{end}}{{end}}
 
-{{define "bizicon"}}<svg viewBox="0 0 24 24">{{if eq . "boutique"}}<path d="M8 3l-5 3 2 4 2-1v12h10V9l2 1 2-4-5-3a4 4 0 0 1-8 0z"/>{{else if eq . "drogueria"}}<rect x="3" y="8" width="18" height="8" rx="4"/><path d="M12 8v8"/>{{else if eq . "ferreteria"}}<path d="M14 4l6 6-3 3-6-6zM11 7l-8 8 3 3 8-8"/>{{else if eq . "compraventa"}}<path d="M6 3h12l3 6-9 12L3 9z"/><path d="M3 9h18"/>{{else if eq . "restaurante"}}<path d="M7 3v8M5 3v5a2 2 0 0 0 4 0V3M7 11v10M17 3c-2 0-3 3-3 7h3v11"/>{{else if eq . "gimnasio"}}<path d="M6 6v12M18 6v12M3 9v6M21 9v6M6 12h12"/>{{else}}<path d="M3 9l1.5-5h15L21 9M4 9v11h16V9M3 9h18M9 20v-6h6v6"/>{{end}}</svg>{{end}}
+{{define "bizicon"}}<svg viewBox="0 0 24 24">{{if eq . "boutique"}}<path d="M8 3l-5 3 2 4 2-1v12h10V9l2 1 2-4-5-3a4 4 0 0 1-8 0z"/>{{else if eq . "drogueria"}}<rect x="3" y="8" width="18" height="8" rx="4"/><path d="M12 8v8"/>{{else if eq . "ferreteria"}}<path d="M14 4l6 6-3 3-6-6zM11 7l-8 8 3 3 8-8"/>{{else if eq . "compraventa"}}<path d="M6 3h12l3 6-9 12L3 9z"/><path d="M3 9h18"/>{{else if eq . "restaurante"}}<path d="M7 3v8M5 3v5a2 2 0 0 0 4 0V3M7 11v10M17 3c-2 0-3 3-3 7h3v11"/>{{else if eq . "globe"}}<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3.5 3 14.5 0 18M12 3c-3 3.5-3 14.5 0 18"/>{{else if eq . "tool"}}<path d="M14.7 6.3a4 4 0 0 0-5.4 5.4L3 18l3 3 6.3-6.3a4 4 0 0 0 5.4-5.4l-2.5 2.5-2.4-.6-.6-2.4z"/>{{else if eq . "eye"}}<path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/>{{else if eq . "list"}}<path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/>{{else if eq . "cart"}}<circle cx="9" cy="20" r="1.5"/><circle cx="18" cy="20" r="1.5"/><path d="M2 3h3l3 12h11l2-8H6"/>{{else if eq . "ticket"}}<path d="M3 8a2 2 0 0 0 0 4v4h18v-4a2 2 0 0 1 0-4V4H3z"/>{{else if eq . "cog"}}<circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M5 5l2 2M17 17l2 2M5 19l2-2M17 7l2-2"/>{{else if eq . "gimnasio"}}<path d="M6 6v12M18 6v12M3 9v6M21 9v6M6 12h12"/>{{else}}<path d="M3 9l1.5-5h15L21 9M4 9v11h16V9M3 9h18M9 20v-6h6v6"/>{{end}}</svg>{{end}}

@@ -65,22 +65,41 @@
     });
   });
 
-  // ¿Cuál es para tu negocio?: muestra la recomendación del negocio elegido.
-  var opts = document.querySelectorAll(".opt[data-rec]");
-  opts.forEach(function (b) {
+  // ¿Cuál me conviene?: paso 1 elige qué necesitas, paso 2 muestra sus opciones.
+  function showRec(id) {
+    document.querySelectorAll(".rec").forEach(function (r) { r.hidden = r.id !== id; });
+    var empty = document.getElementById("rec-empty");
+    if (empty) empty.hidden = !!id;
+  }
+  var needs = document.querySelectorAll(".opt[data-need]");
+  needs.forEach(function (b) {
     b.addEventListener("click", function () {
-      opts.forEach(function (o) { o.classList.toggle("on", o === b); });
-      document.querySelectorAll(".rec").forEach(function (r) { r.hidden = r.id !== b.getAttribute("data-rec"); });
-      var empty = document.getElementById("rec-empty");
-      if (empty) empty.hidden = true;
+      var need = b.getAttribute("data-need");
+      needs.forEach(function (o) { o.classList.toggle("on", o === b); });
+      var step2 = document.getElementById("step2");
+      if (step2) step2.classList.remove("locked");
+      document.querySelectorAll(".opts[data-group]").forEach(function (g) {
+        var on = g.getAttribute("data-group") === need;
+        g.hidden = !on;
+        if (on) document.getElementById("q2").textContent = g.getAttribute("data-q");
+      });
+      document.querySelectorAll(".opt[data-rec]").forEach(function (o) { o.classList.remove("on"); });
+      document.querySelectorAll(".col[data-col]").forEach(function (c) { c.classList.toggle("on", c.getAttribute("data-col") === need); });
+      showRec("");
     });
   });
-  // "Ver detalles": abre el programa en la lista.
-  document.querySelectorAll("[data-open]").forEach(function (a) {
+  document.querySelectorAll(".opt[data-rec]").forEach(function (b) {
+    b.addEventListener("click", function () {
+      b.parentNode.querySelectorAll(".opt").forEach(function (o) { o.classList.toggle("on", o === b); });
+      showRec(b.getAttribute("data-rec"));
+    });
+  });
+  // "Ver detalles": cambia a la pestaña y abre la fila.
+  document.querySelectorAll("[data-tabgo]").forEach(function (a) {
     a.addEventListener("click", function () {
-      var d = document.getElementById(a.getAttribute("data-open"));
-      var sw = document.querySelector('.tabs [data-tab="pane-sw"]');
-      if (sw && !sw.classList.contains("on")) sw.click();
+      var t = document.querySelector('.tabs [data-tab="' + a.getAttribute("data-tabgo") + '"]');
+      if (t && !t.classList.contains("on")) t.click();
+      var d = a.getAttribute("data-open") && document.getElementById(a.getAttribute("data-open"));
       if (d) d.open = true;
     });
   });
