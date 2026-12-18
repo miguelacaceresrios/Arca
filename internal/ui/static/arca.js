@@ -79,7 +79,22 @@
   document.querySelectorAll("[data-open]").forEach(function (a) {
     a.addEventListener("click", function () {
       var d = document.getElementById(a.getAttribute("data-open"));
+      var sw = document.querySelector('.tabs [data-tab="pane-sw"]');
+      if (sw && !sw.classList.contains("on")) sw.click();
       if (d) d.open = true;
+    });
+  });
+  // Pestañas del inicio: Programas / Páginas web / A medida.
+  var tabs = document.querySelectorAll(".tabs [data-tab]");
+  tabs.forEach(function (b) {
+    b.addEventListener("click", function () {
+      tabs.forEach(function (x) {
+        var on = x === b;
+        x.classList.toggle("on", on);
+        x.setAttribute("aria-selected", on ? "true" : "false");
+        var p = document.getElementById(x.getAttribute("data-tab"));
+        if (p) p.hidden = !on;
+      });
     });
   });
 })();

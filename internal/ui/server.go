@@ -264,6 +264,10 @@ var funcs = template.FuncMap{
 		msg += " El código de mi equipo es " + machine + "."
 		return "https://wa.me/" + number + "?text=" + url.QueryEscape(msg)
 	},
+	// waMsg arma un enlace de WhatsApp con un mensaje libre (servicios que no son programas).
+	"waMsg": func(number, msg string) string {
+		return "https://wa.me/" + number + "?text=" + url.QueryEscape(msg)
+	},
 	"mailto": func(addr, app, machine string) string {
 		subject := "Quiero adquirir un programa de Isometrical"
 		if app != "" {
@@ -688,7 +692,8 @@ func (s *Server) home(w http.ResponseWriter, r *http.Request) {
 	}
 	s.mu.Lock()
 	data := map[string]any{"Mine": mine, "Other": other, "Sources": s.sources, "Scanning": s.scanning,
-		"Scanned": !s.scannedAt.IsZero(), "ExtraDir": s.extraDir, "Machine": s.cfg.Machine, "Contact": s.contact}
+		"Scanned": !s.scannedAt.IsZero(), "ExtraDir": s.extraDir, "Machine": s.cfg.Machine, "Contact": s.contact,
+		"Webs": webPlans, "Custom": customPlans}
 	customer := ""
 	if ent, err := s.wallet.Entitlements(s.cfg.PublicKey, s.cfg.Machine, s.cfg.Now()); err == nil && len(ent.Valid) > 0 {
 		customer = ent.Valid[0].Customer

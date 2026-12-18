@@ -384,3 +384,32 @@ body > footer a { color: inherit; }
 }
 .result .empty[hidden] { display: none; }
 .advisor .step { align-self: start; }
+
+/* Pestañas Programas / Páginas web / A medida: segmentado cuadrado */
+.tabs { margin: 8px auto 22px; display: grid; grid-template-columns: repeat(3, 1fr); width: min(640px, 100%);
+  background: var(--surface); border-radius: 16px; padding: 6px; gap: 6px; box-shadow: 0 10px 30px -20px rgba(40,30,10,.3); }
+.tabs button { border: 0; background: none; cursor: pointer; font: inherit; font-size: 18px; font-weight: 700; color: var(--muted);
+  padding: 14px 10px; border-radius: 12px; transition: background .2s, color .2s; }
+.tabs button:not(.on):hover { background: var(--paper); color: var(--ink); }
+.tabs button.on { background: var(--ink); color: var(--paper); }
+.tabs small { display: block; font-size: 13px; font-weight: 600; opacity: .75; margin-top: 2px; }
+.pane { animation: ed-open .35s cubic-bezier(.2,.7,.2,1); }
+.pane[hidden] { display: none; }
+.lead { text-align: center; font-size: 15.5px; font-weight: 600; color: var(--soft); margin: 0 0 14px; }
+.ed-kv.one { grid-template-columns: 1fr; }
+.plans { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+.plan { background: var(--surface); border-radius: 16px; padding: 22px; display: flex; flex-direction: column; gap: 14px; }
+.plan .tag { font-size: 12.5px; font-weight: 600; color: var(--muted); }
+.plan h3 { margin: 2px 0 0; font-size: 24px; letter-spacing: -.015em; }
+.plan .amt { font-size: 28px; font-weight: 700; letter-spacing: -.02em; }
+.plan .amt small { font-size: 13px; font-weight: 600; color: var(--muted); letter-spacing: 0; }
+.plan .ed-kv { background: var(--paper); border-radius: 12px; padding: 6px; flex: 1; align-content: start; }
+.plan .btn { justify-content: space-between; }
+.plan.hl { background: var(--ink); color: var(--paper); }
+.plan.hl .tag, .plan.hl .amt small { color: #a8a199; }
+.plan.hl .ed-kv { background: #2a2724; }
+.plan.hl .ed-kv li { background: #36322e; }
+.plan.hl .ed-kv li span { color: #a8a199; }
+.plan.hl .btn.primary { background: var(--paper); color: var(--ink); border-color: var(--paper); }
+.plan.hl .btn.arrow i { background: var(--tint); }
+@media (max-width: 720px) { .plans { grid-template-columns: 1fr; } .tabs button { font-size: 15px; } .tabs small { font-size: 11px; } }

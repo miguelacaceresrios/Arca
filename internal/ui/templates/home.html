@@ -24,14 +24,44 @@
 
 <section class="block" id="programas" aria-labelledby="todos">
   <header class="sec-head">
-    <h2 id="todos">Programas <span class="dim">para cada negocio</span></h2>
-    <p>{{if .Mine}}Los que ya tienes aparecen primero; para los demás toca{{else}}Toca{{end}} <b>Adquirir</b> en el de tu negocio. Todos funcionan sin internet y guardan copia de tu información.</p>
+    <h2 id="todos">Para tu negocio, <span class="dim">precios claros</span></h2>
   </header>
+  <div class="tabs" role="tablist">
+    <button type="button" role="tab" class="on" aria-selected="true" data-tab="pane-sw">Programas<small>Pago único</small></button>
+    <button type="button" role="tab" aria-selected="false" data-tab="pane-web">Páginas web<small>Precio fijo</small></button>
+    <button type="button" role="tab" aria-selected="false" data-tab="pane-med">A medida<small>Mensual</small></button>
+  </div>
+  <div class="pane" id="pane-sw" role="tabpanel">
+  <p class="lead">{{if .Mine}}Los que ya tienes aparecen primero. {{end}}Lo pagas una vez y es tuyo. Funciona sin internet y guarda copia de tu información.</p>
   {{if or .Mine .Other}}
   <div class="eds">{{range $i, $c := .Mine}}{{template "card" (dict "C" $c "Open" (eq $i 0) "Token" $.Token "Contact" $.Contact "Machine" $.Machine)}}{{end}}{{range $i, $c := .Other}}{{template "card" (dict "C" $c "Open" (and (not $.Mine) (eq $i 0)) "Token" $.Token "Contact" $.Contact "Machine" $.Machine)}}{{end}}</div>
   {{else if .Scanned}}
   <div class="empty"><p>{{if .Mine}}Ya tienes todos los programas del catálogo.{{else}}Todavía no hay catálogo. Conéctate a internet o pon la memoria USB con la carpeta <b>ArcaPaquetes</b> y busca de nuevo en <a href="/ajustes">Ajustes</a>.{{end}}</p></div>
   {{end}}
+  </div>
+  <div class="pane" id="pane-web" role="tabpanel" hidden>
+    <p class="lead">Tres paquetes cerrados. Precio fijo y fecha de entrega fija.</p>
+    <div class="plans">{{range .Webs}}<article class="plan{{if .Featured}} hl{{end}}">
+      <div><div class="tag">{{.Tag}}</div><h3>{{.Name}}</h3></div>
+      <div class="amt">{{.Price}} <small>· entrega en {{.Days}}</small></div>
+      <ul class="ed-kv one">{{range .Includes}}<li>{{.K}}<span>{{.V}}</span></li>{{end}}</ul>
+      {{if and $.Contact $.Contact.WhatsApp}}<a class="btn primary arrow" href="{{waMsg $.Contact.WhatsApp (print "Hola, quiero una página web, el paquete " .Name ".")}}" target="_blank" rel="noopener">Empezar <i>{{template "arrow"}}</i></a>{{else}}<a class="btn primary arrow" href="#adquirir">Empezar <i>{{template "arrow"}}</i></a>{{end}}
+    </article>{{end}}</div>
+  </div>
+  <div class="pane" id="pane-med" role="tabpanel" hidden>
+    <p class="lead">Un sistema construido sobre nuestra base, para lo que tu negocio necesite.</p>
+    <div class="eds">{{range $i, $p := .Custom}}<details class="ed" id="med-{{$p.ID}}"{{if eq $i 0}} open{{end}}>
+      <summary><span class="ed-name">{{$p.Family}} <span>{{$p.Kind}}</span></span><span class="ed-price">{{$p.Price}}<small>{{$p.Per}}</small></span>
+        <span class="ed-toggle" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg></span></summary>
+      <div class="ed-panel">
+        <p class="ed-pitch">{{$p.Pitch}}</p>
+        <div class="ed-box"><h4>Incluye</h4><ul class="ed-kv one">{{range $p.Includes}}<li>{{.K}}<span>{{.V}}</span></li>{{end}}</ul></div>
+        <div class="ed-box"><h4>Sin sorpresas</h4><ul class="ed-kv one">{{range $p.Guarantees}}<li>{{.K}}<span>{{.V}}</span></li>{{end}}</ul></div>
+        <div class="ed-buy"><small>Cotización final después de una llamada</small>
+          {{if and $.Contact $.Contact.WhatsApp}}<a class="btn primary arrow" href="{{waMsg $.Contact.WhatsApp (print "Hola, me interesa un " $p.Family " " $p.Kind ". ¿Hablamos?")}}" target="_blank" rel="noopener">Hablemos <i>{{template "arrow"}}</i></a>{{else}}<a class="btn primary arrow" href="#adquirir">Hablemos <i>{{template "arrow"}}</i></a>{{end}}</div>
+      </div>
+    </details>{{end}}</div>
+  </div>
 </section>
 
 
