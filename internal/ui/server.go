@@ -693,7 +693,7 @@ func (s *Server) home(w http.ResponseWriter, r *http.Request) {
 	s.mu.Lock()
 	data := map[string]any{"Mine": mine, "Other": other, "Sources": s.sources, "Scanning": s.scanning,
 		"Scanned": !s.scannedAt.IsZero(), "ExtraDir": s.extraDir, "Machine": s.cfg.Machine, "Contact": s.contact,
-		"Webs": webPlans, "Custom": customPlans}
+		"Webs": webPlans, "Promo": promo, "Custom": customPlans}
 	customer := ""
 	if ent, err := s.wallet.Entitlements(s.cfg.PublicKey, s.cfg.Machine, s.cfg.Now()); err == nil && len(ent.Valid) > 0 {
 		customer = ent.Valid[0].Customer
