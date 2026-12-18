@@ -194,16 +194,19 @@
 </details>
 {{end}}
 
-{{define "price"}}{{$d := ""}}{{if not .Entitled}}{{$d = discounted .P .Off}}{{end}}{{if $d}}<span class="was">{{priceMain .P}}</span>{{$d}}<small class="off-sub">-{{.Off}}% · {{priceSub .P}}</small>{{else}}{{with .P}}{{priceMain .}}<small>{{if and $.Off (not $.Entitled)}}<span class="off">-{{$.Off}}%</span> {{end}}{{priceSub .}}</small>{{else}}Pago único<small>{{if and .Off (not .Entitled)}}<span class="off">-{{.Off}}%</span> {{end}}sin mensualidad</small>{{end}}{{end}}{{end}}
+{{define "price"}}{{$d := ""}}{{if not .Entitled}}{{$d = discounted .P .Off}}{{end}}{{if $d}}<span class="was">{{priceMain .P}}</span>{{$d}}<small class="off-sub">-{{.Off}}% · {{priceSub .P}}</small>{{else}}{{with .P}}{{priceMain .}}<small>{{if and $.Off (not $.Entitled)}}<span class="off">-{{$.Off}}%</span> {{end}}{{priceSub .}}</small>{{else}}Pago único<small>{{if and .Off (not .Entitled)}}<span class="off">-{{.Off}}% de descuento</span>{{else}}sin mensualidad{{end}}</small>{{end}}{{end}}{{end}}
 {{define "promo"}}{{with .Promo}}<aside class="promo" aria-label="Oferta">
-  <div class="promo-top"><span class="promo-kick"><span class="promo-dot" aria-hidden="true"></span>{{.Title}}</span>{{if .DaysLeft}}<span class="promo-left">{{if eq .DaysLeft 1}}¡Último día!{{else}}Quedan <b>{{.DaysLeft}} días</b>{{end}}</span>{{end}}</div>
-  <p class="promo-big">{{.Badge}}</p>
+  <div class="promo-top"><span class="promo-kick"><span class="promo-dot" aria-hidden="true"></span>{{.Title}}</span>{{if .DaysLeft}}<span class="promo-left">{{if eq .DaysLeft 1}}<b>¡Último día!</b>{{else}}Quedan <b>{{.DaysLeft}} días</b>{{end}}</span>{{end}}</div>
+  <div class="promo-main"><p class="promo-big">{{.Badge}}</p>{{if .UntilText}}<p class="promo-until">de descuento<br><span>hasta el {{.UntilText}}</span></p>{{end}}</div>
   <p class="promo-text">{{.Text}}</p>
-  <div class="promo-cta">
-    {{if and $.Contact $.Contact.WhatsApp}}<a class="btn primary arrow" href="{{waMsg $.Contact.WhatsApp .Message}}" target="_blank" rel="noopener">{{.Button}} <i>{{template "arrow"}}</i></a>{{else}}<a class="btn primary arrow" href="#adquirir">{{.Button}} <i>{{template "arrow"}}</i></a>{{end}}
-    {{if .UntilText}}<small>Hasta el {{.UntilText}}</small>{{end}}
-  </div>
+  <ul class="promo-list">
+    <li>{{template "tick"}}Sirve para cualquier programa</li>
+    <li>{{template "tick"}}Pago único, sin mensualidad</li>
+    <li>{{template "tick"}}Lo pides por WhatsApp en un minuto</li>
+  </ul>
+  {{if and $.Contact $.Contact.WhatsApp}}<a class="btn primary arrow promo-btn" href="{{waMsg $.Contact.WhatsApp .Message}}" target="_blank" rel="noopener">{{.Button}} <i>{{template "arrow"}}</i></a>{{else}}<a class="btn primary arrow promo-btn" href="#adquirir">{{.Button}} <i>{{template "arrow"}}</i></a>{{end}}
 </aside>{{end}}{{end}}
+{{define "tick"}}<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>{{end}}
 {{define "kick"}}<div class="kick"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>Te recomendamos</div>{{end}}
 {{define "arrow"}}<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg>{{end}}
 
