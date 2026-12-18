@@ -408,7 +408,7 @@ body > footer a { color: inherit; }
 .ed-price .was, .rec .pr s { display: block; font-size: 14px; font-weight: 600; color: var(--muted); text-decoration: line-through; text-decoration-color: var(--line2); text-decoration-thickness: 1.5px; }
 .rec .pr s { display: inline; font-size: 18px; }
 .ed-price .off-sub { color: var(--ok); }
-.off { display: inline-block; padding: 2px 7px; border-radius: 6px; background: var(--ink); color: var(--paper); font-size: 12px; font-weight: 800; letter-spacing: .02em; }
+.off { color: var(--ok); font-size: 13px; font-weight: 700; }
 .rec .pr .off { align-self: center; font-size: 13px; }
 
 /* Asesor en dos pasos + comparación completa */
