@@ -1,0 +1,54 @@
+{{define "account"}}{{template "head" .}}
+<main class="narrow settings">
+{{template "flash" .}}
+<header class="page-head">
+  <p class="kicker">Mi cuenta</p>
+  <h1>{{with .Acc.Business}}{{.}}{{else}}Tu <span class="dim">negocio</span>{{end}}</h1>
+  <p class="lead">Tus datos, tus programas y tus licencias en un solo lugar. Todo se guarda en este equipo.</p>
+</header>
+
+<section class="panel" aria-labelledby="c-datos">
+  <h2 id="c-datos">Datos del negocio</h2>
+  {{if not .Saved}}<p>Llénalos una vez: irán solos en tus mensajes de compra y soporte, así no tienes que repetirlos.</p>{{end}}
+  {{with .Error}}<p class="error" role="alert">{{.}}</p>{{end}}
+  <form method="post" action="/cuenta" class="acc-form">
+    <input type="hidden" name="t" value="{{.Token}}">
+    <div class="acc-grid">
+      <label>Nombre del negocio<input name="negocio" value="{{.Acc.Business}}" maxlength="80" required placeholder="Ferretería El Tornillo"></label>
+      <label>NIT o cédula<input name="nit" value="{{.Acc.NIT}}" maxlength="20" placeholder="900123456-7"></label>
+      <label>Persona de contacto<input name="contacto" value="{{.Acc.Person}}" maxlength="60" placeholder="Ana Gómez"></label>
+      <label>Teléfono<input name="telefono" value="{{.Acc.Phone}}" maxlength="20" inputmode="tel" placeholder="300 123 4567"></label>
+      <label>Ciudad<input name="ciudad" value="{{.Acc.City}}" maxlength="40" placeholder="Cali"></label>
+      <label>Correo<input name="correo" value="{{.Acc.Email}}" maxlength="80" type="email" placeholder="ana@gmail.com"></label>
+    </div>
+    <button class="btn primary">Guardar datos</button>
+  </form>
+</section>
+
+<section class="panel" aria-labelledby="c-apps">
+  <h2 id="c-apps">Mis programas</h2>
+  {{if .Apps}}
+  <table class="list">
+    <thead><tr><th>Programa</th><th>Versión</th><th>Instalado</th><th>Estado</th></tr></thead>
+    <tbody>{{range .Apps}}<tr><td><b>{{.Name}}</b></td><td>{{.Version}}</td><td>{{.Installed}}</td><td class="{{if .OK}}acc-ok{{else}}acc-bad{{end}}">{{.Status}}</td></tr>{{end}}</tbody>
+  </table>
+  {{else}}<p>Aún no tienes programas instalados. <a href="/">Ver programas</a></p>{{end}}
+</section>
+
+<section class="panel" aria-labelledby="c-lic">
+  <h2 id="c-lic">Licencias de este equipo</h2>
+  {{if .Licenses}}
+  <table class="list">
+    <thead><tr><th>Programas</th><th>Activada</th><th>Vence</th><th>Código</th></tr></thead>
+    <tbody>{{range .Licenses}}<tr><td>{{range $i, $a := .Apps}}{{if $i}}, {{end}}{{$a}}{{end}}<br><small class="muted">{{.Customer}}</small></td><td>{{.Issued}}</td><td>{{if .Expires}}{{.Expires}}{{else}}No vence{{end}}</td><td class="mono small">{{.ID}}</td></tr>{{end}}</tbody>
+  </table>
+  {{else}}<p>Este equipo todavía no tiene licencias. <a href="/codigos">Activar un código</a></p>{{end}}
+  <dl class="rows acc-machine"><div><dt>Código de este equipo</dt><dd><span class="mono" id="maquina">{{.Machine}}</span> <button class="btn sm" type="button" data-copy="maquina">Copiar</button></dd></div></dl>
+  {{if .WaExtra}}<div class="row-btns">
+    <a class="btn" href="{{.WaExtra}}" target="_blank" rel="noopener">Activar en otro equipo</a>
+    <a class="btn ghost" href="{{.WaRenew}}" target="_blank" rel="noopener">Renovar o revisar licencias</a>
+  </div>{{end}}
+  <p class="note">Si cambias de computador, escríbenos con el código del equipo nuevo y te pasamos tus licencias.</p>
+</section>
+</main>
+{{template "foot" .}}{{end}}

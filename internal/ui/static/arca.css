@@ -439,3 +439,13 @@ body > footer a { color: inherit; }
 .col.on .cell small { color: var(--muted); }
 .cell div { font-weight: 700; font-size: 14px; }
 @media (max-width: 720px) { .cgrid { grid-template-columns: 1fr; } }
+
+/* Mi cuenta */
+.acc-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px 18px; margin-bottom: 18px; }
+.acc-grid label { display: flex; flex-direction: column; gap: 6px; font-weight: 700; font-size: 14px; }
+.acc-grid input { font-weight: 400; }
+.acc-ok { color: var(--ok); font-weight: 600; }
+.acc-bad { color: var(--muted); font-weight: 600; }
+.acc-machine { margin: 18px 0 16px; }
+.settings .list { margin-bottom: 4px; }
+@media (max-width: 640px) { .acc-grid { grid-template-columns: 1fr; } }

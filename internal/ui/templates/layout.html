@@ -18,6 +18,7 @@
   </nav>
   <a class="brand" href="/" aria-label="Arca, inicio">Arca</a>
   <nav class="nav-r">
+    <a href="/cuenta" {{if eq .Page "cuenta"}}class="on" aria-current="page"{{end}}>Mi cuenta</a>
     <a href="/codigos" {{if eq .Page "codigos"}}class="on" aria-current="page"{{end}}>Códigos</a>
     <a href="/ajustes" {{if eq .Page "ajustes"}}class="on" aria-current="page"{{end}}>Ajustes</a>
   </nav>

@@ -150,6 +150,14 @@ func New(cfg Config) (*Server, error) {
 		tpl: tpl, mux: http.NewServeMux(), token: hex.EncodeToString(tok), log: cfg.Logger,
 		offers: map[string]offer{}, jobs: map[string]*job{},
 	}
+	s.tpl.Funcs(template.FuncMap{
+		"wa": func(number, app, machine string) string {
+			return "https://wa.me/" + number + "?text=" + url.QueryEscape(s.waText(buyMsg(app, machine)))
+		},
+		"waMsg": func(number, msg string) string {
+			return "https://wa.me/" + number + "?text=" + url.QueryEscape(s.waText(msg))
+		},
+	})
 	s.mgr.Now = cfg.Now
 	s.mgr.Cleanup()
 	s.Beat()
@@ -176,6 +184,15 @@ func (s *Server) Idle() time.Duration {
 		}
 	}
 	return time.Since(time.Unix(0, s.lastBeat.Load()))
+}
+
+// buyMsg es el mensaje de compra de WhatsApp; el servidor le suma los datos del negocio.
+func buyMsg(app, machine string) string {
+	msg := "Hola, quiero adquirir un programa de Isometrical."
+	if app != "" {
+		msg = "Hola, quiero adquirir " + app + "."
+	}
+	return msg + " El código de mi equipo es " + machine + "."
 }
 
 var funcs = template.FuncMap{
@@ -262,12 +279,7 @@ var funcs = template.FuncMap{
 	// wa arma el enlace de WhatsApp con el mensaje listo: qué app quiere y el código del equipo,
 	// que es lo que el vendedor necesita para emitir el código.
 	"wa": func(number, app, machine string) string {
-		msg := "Hola, quiero adquirir un programa de Isometrical."
-		if app != "" {
-			msg = "Hola, quiero adquirir " + app + "."
-		}
-		msg += " El código de mi equipo es " + machine + "."
-		return "https://wa.me/" + number + "?text=" + url.QueryEscape(msg)
+		return "https://wa.me/" + number + "?text=" + url.QueryEscape(buyMsg(app, machine))
 	},
 	// waMsg arma un enlace de WhatsApp con un mensaje libre (servicios que no son programas).
 	"waMsg": func(number, msg string) string {
@@ -302,6 +314,8 @@ func (s *Server) routes() {
 	s.mux.HandleFunc("GET /{$}", s.home)
 	s.mux.HandleFunc("GET /codigos", s.codesPage)
 	s.mux.HandleFunc("GET /ajustes", s.settingsPage)
+	s.mux.HandleFunc("GET /cuenta", s.accountPage)
+	s.mux.HandleFunc("POST /cuenta", s.accountSave)
 	s.mux.HandleFunc("GET /terminos", s.termsPage)
 	s.mux.HandleFunc("POST /codigos", s.codesAdd)
 	s.mux.HandleFunc("POST /buscar", s.rescan)
