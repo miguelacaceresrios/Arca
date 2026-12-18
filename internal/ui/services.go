@@ -37,11 +37,3 @@ var customPlans = []customPlan{
 		Guarantees: []kv{{"Si cancelas", "te entregamos tus datos"}, {"Permanencia", "por evento"}}},
 }
 
-// promo es el espacio de oferta bajo el saludo del inicio. Déjalo en nil para quitarlo.
-var promo = &struct{ Badge, Title, Text, Button, Message string }{
-	Badge:   "-15%",
-	Title:   "Descuento de lanzamiento",
-	Text:    "15% menos en cualquier programa pagando este mes. Te lo activamos el mismo día.",
-	Button:  "Lo quiero",
-	Message: "Hola, quiero el descuento de lanzamiento de 15%.",
-}

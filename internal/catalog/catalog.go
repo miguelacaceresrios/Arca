@@ -17,6 +17,7 @@ import (
 	"slices"
 	"strconv"
 	"strings"
+	"time"
 )
 
 // File y SigFile son los nombres del catálogo y de su firma, en internet y en la USB.
@@ -41,6 +42,7 @@ type Catalog struct {
 	V         int      `json:"v"`
 	Published string   `json:"publicado"`
 	Contact   *Contact `json:"contacto,omitempty"`
+	Promo     *Promo   `json:"promo,omitempty"`
 	Apps      []App    `json:"apps"`
 }
 
@@ -51,6 +53,29 @@ type Contact struct {
 	WhatsApp string `json:"whatsapp,omitempty"` // con indicativo y solo números: 573001234567
 	Email    string `json:"correo,omitempty"`
 	Payment  string `json:"pago,omitempty"` // cómo se paga, en una o dos frases
+}
+
+// Promo es el espacio de oferta del inicio de Arca. Va en el catálogo firmado: se cambia o se
+// quita publicando el catálogo, sin sacar versión, y se oculta sola cuando pasa "hasta".
+type Promo struct {
+	Badge   string `json:"insignia"`          // corto, en grande: "-15%"
+	Title   string `json:"titulo"`            // "Descuento de lanzamiento"
+	Text    string `json:"texto"`             // una frase con la condición
+	Button  string `json:"boton,omitempty"`   // texto del botón; por defecto "Lo quiero"
+	Message string `json:"mensaje,omitempty"` // mensaje de WhatsApp ya escrito
+	Until   string `json:"hasta,omitempty"`   // AAAA-MM-DD, último día; vacío = sin fecha
+}
+
+// Active dice si la promo se muestra hoy (hasta el final del día "hasta").
+func (p *Promo) Active(now time.Time) bool {
+	if p == nil {
+		return false
+	}
+	if p.Until == "" {
+		return true
+	}
+	end, err := time.ParseInLocation("2006-01-02", p.Until, now.Location())
+	return err == nil && now.Before(end.AddDate(0, 0, 1))
 }
 
 // Icons son los dibujos de tipo de negocio que Arca sabe mostrar.
@@ -164,6 +189,19 @@ func (c *Catalog) Validate() error {
 		}
 		if len(k.Name) > 80 || len(k.Payment) > 400 {
 			return errors.New("contacto: nombre o forma de pago demasiado largos")
+		}
+	}
+	if p := c.Promo; p != nil {
+		if p.Badge == "" || p.Title == "" || p.Text == "" {
+			return errors.New("promo: faltan insignia, titulo o texto")
+		}
+		if len(p.Badge) > 12 || len(p.Title) > 60 || len(p.Text) > 200 || len(p.Button) > 24 || len(p.Message) > 300 {
+			return errors.New("promo: textos demasiado largos (insignia 12, titulo 60, texto 200, boton 24, mensaje 300)")
+		}
+		if p.Until != "" {
+			if _, err := time.Parse("2006-01-02", p.Until); err != nil {
+				return fmt.Errorf("promo: \"hasta\" va como AAAA-MM-DD, no %q", p.Until)
+			}
 		}
 	}
 	seen := map[string]bool{}

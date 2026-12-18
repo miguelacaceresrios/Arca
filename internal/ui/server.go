@@ -89,6 +89,7 @@ type Server struct {
 
 	mu        sync.Mutex
 	offers    map[string]offer
+	promo     *catalog.Promo   // oferta del inicio, del catálogo más reciente
 	contact   *catalog.Contact // cómo comprar, del catálogo más reciente que lo traiga
 	sources   []sourceStatus
 	extraDir  string // carpeta elegida a mano
@@ -445,6 +446,8 @@ func (s *Server) Refresh(ctx context.Context) {
 	offers := map[string]offer{}
 	var contact *catalog.Contact
 	var contactFrom string
+	var promo *catalog.Promo
+	promoFrom, anyOK := "", false
 	var status []sourceStatus
 	for _, r := range results {
 		st := sourceStatus{Name: r.src.Name()}
@@ -454,6 +457,10 @@ func (s *Server) Refresh(ctx context.Context) {
 		} else {
 			if r.cat.Contact != nil && (contact == nil || r.cat.Published > contactFrom) {
 				contact, contactFrom = r.cat.Contact, r.cat.Published
+			}
+			// La promo la decide el catálogo más reciente: si ese ya no la trae, se quita.
+			if !anyOK || r.cat.Published > promoFrom {
+				promo, promoFrom, anyOK = r.cat.Promo, r.cat.Published, true
 			}
 			for _, a := range r.cat.Apps {
 				if _, ok := a.Package(); !ok {
@@ -477,6 +484,9 @@ func (s *Server) Refresh(ctx context.Context) {
 	s.offers, s.sources, s.scanning, s.scannedAt = offers, status, false, s.cfg.Now()
 	if contact != nil {
 		s.contact = contact
+	}
+	if anyOK {
+		s.promo = promo
 	}
 	s.mu.Unlock()
 }
@@ -693,7 +703,7 @@ func (s *Server) home(w http.ResponseWriter, r *http.Request) {
 	s.mu.Lock()
 	data := map[string]any{"Mine": mine, "Other": other, "Sources": s.sources, "Scanning": s.scanning,
 		"Scanned": !s.scannedAt.IsZero(), "ExtraDir": s.extraDir, "Machine": s.cfg.Machine, "Contact": s.contact,
-		"Webs": webPlans, "Promo": promo, "Custom": customPlans}
+		"Webs": webPlans, "Promo": s.activePromo(), "Custom": customPlans}
 	customer := ""
 	if ent, err := s.wallet.Entitlements(s.cfg.PublicKey, s.cfg.Machine, s.cfg.Now()); err == nil && len(ent.Valid) > 0 {
 		customer = ent.Valid[0].Customer
@@ -980,4 +990,19 @@ func (s *Server) finishSelfUpdate(w http.ResponseWriter) {
 		time.Sleep(400 * time.Millisecond)
 		s.cfg.OnSelfUpdate(newExe)
 	}()
+}
+
+// activePromo es la promo a mostrar hoy, o nil. Llamar con s.mu tomado.
+func (s *Server) activePromo() *catalog.Promo {
+	if !s.promo.Active(s.cfg.Now()) {
+		return nil
+	}
+	p := *s.promo
+	if p.Button == "" {
+		p.Button = "Lo quiero"
+	}
+	if p.Message == "" {
+		p.Message = "Hola, vi la promoción \"" + p.Title + "\" en Arca y la quiero."
+	}
+	return &p
 }
