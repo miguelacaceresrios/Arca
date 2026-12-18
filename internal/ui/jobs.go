@@ -34,7 +34,7 @@ func (j *job) view() jobView {
 	defer j.mu.Unlock()
 	v := jobView{Name: j.name, Version: j.version, Source: j.src, Done: j.done, Total: j.total, Finished: !j.end.IsZero()}
 	if j.err != nil {
-		v.Err = j.err.Error()
+		v.Err = friendly(j.err)
 	}
 	v.OK = v.Finished && j.err == nil
 	return v

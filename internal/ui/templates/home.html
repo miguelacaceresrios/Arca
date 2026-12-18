@@ -103,7 +103,7 @@
       <li>Ayuda<span>por WhatsApp</span></li>
     </ul></div>
     {{if $c.Update}}<p class="update ed-wide"><b>Mejora lista</b>{{with $c.Notes}} — {{.}}{{end}}</p>{{end}}
-    {{with $c.Job}}{{if not .Finished}}<a class="progress ed-wide" href="/tarea/{{$c.ID}}"><progress max="100" value="{{pct .Done .Total}}"></progress><em>Instalando… {{pct .Done .Total}}%</em></a>{{else if .Err}}<p class="error small ed-wide">No se instaló: {{.Err}}</p>{{end}}{{end}}
+    {{with $c.Job}}{{if not .Finished}}<a class="progress ed-wide" href="/tarea/{{$c.ID}}"><progress max="100" value="{{pct .Done .Total}}"></progress><em>Instalando… {{pct .Done .Total}}%</em></a>{{else if .Err}}<p class="error small ed-wide">No se pudo instalar. {{.Err}}</p>{{end}}{{end}}
     <div class="ed-buy">
       <small>{{if $c.Paid}}{{if $c.Entitled}}<span class="ok">Activado{{with $c.ExpiresOn}} hasta {{.}}{{end}}</span>{{else}}Se activa con un código en Arca{{end}}{{else}}Gratis{{end}}{{with $c.LastOpened}} · abierto {{.}}{{end}}</small>
       <div class="buttons">
