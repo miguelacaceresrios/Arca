@@ -414,16 +414,44 @@ body > footer a { color: inherit; }
 .plan.hl .btn.arrow i { background: var(--tint); }
 @media (max-width: 720px) { .plans { grid-template-columns: 1fr; } .tabs button { font-size: 15px; } .tabs small { font-size: 11px; } }
 
-/* Espacio de promoción (reemplaza la cinta) */
-.promo { margin: 0 var(--gutter); background: var(--ink); color: var(--paper); border-radius: 20px; padding: 18px 18px 18px 22px;
-  display: flex; align-items: center; gap: 18px; }
-.promo-badge { flex: none; width: 72px; height: 72px; border-radius: 16px; background: var(--paper); color: var(--ink);
-  display: grid; place-items: center; font-size: 22px; font-weight: 800; letter-spacing: -.02em; }
-.promo-text { flex: 1; display: flex; flex-direction: column; gap: 2px; }
-.promo-text b { font-size: 20px; letter-spacing: -.01em; }
-.promo-text span { color: #b9b2a8; font-weight: 600; }
-.promo .btn.arrow i { background: var(--tint); }
-@media (max-width: 720px) { .promo { flex-wrap: wrap; } .promo .btn { width: 100%; justify-content: space-between; } }
+/* Promoción: bloque grande, cálido y con cuenta regresiva */
+.promo { position: relative; overflow: hidden; isolation: isolate; margin: 8px var(--gutter) 0; border-radius: 28px;
+  padding: 40px 40px 40px 44px; display: grid; grid-template-columns: auto 1fr auto; align-items: center; gap: 36px;
+  color: #fff; background: linear-gradient(120deg, #ff4d1c 0%, #ff7a1a 45%, #ffb21e 100%);
+  box-shadow: 0 30px 60px -30px rgba(255, 90, 20, .65); }
+.promo-glow { position: absolute; inset: -60% -20% auto auto; width: 620px; height: 620px; z-index: -1; border-radius: 50%;
+  background: radial-gradient(circle, rgba(255,255,255,.35), transparent 62%); animation: promo-float 7s ease-in-out infinite; }
+.promo::after { content: ""; position: absolute; inset: 0; z-index: -1; pointer-events: none;
+  background: linear-gradient(105deg, transparent 40%, rgba(255,255,255,.28) 50%, transparent 60%); background-size: 250% 100%;
+  animation: promo-shine 4.5s ease-in-out infinite; }
+@keyframes promo-float { 50% { transform: translate(-40px, 30px); } }
+@keyframes promo-shine { 0% { background-position: 130% 0; } 60%, 100% { background-position: -30% 0; } }
+.promo-big { font-size: clamp(72px, 10vw, 132px); font-weight: 800; line-height: .85; letter-spacing: -.06em;
+  text-shadow: 0 10px 30px rgba(120, 30, 0, .25); transform: rotate(-4deg); }
+.promo-body { display: flex; flex-direction: column; gap: 8px; min-width: 0; }
+.promo-kick { margin: 0; display: flex; align-items: center; gap: 8px; font-size: 13px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: rgba(255,255,255,.9); }
+.promo-dot { width: 9px; height: 9px; border-radius: 3px; background: #fff; animation: promo-blink 1.4s ease-in-out infinite; }
+@keyframes promo-blink { 50% { opacity: .25; } }
+.promo-title { margin: 0; font-size: clamp(28px, 3.4vw, 42px); font-weight: 800; line-height: 1.02; letter-spacing: -.03em; }
+.promo-text { margin: 0; max-width: 48ch; font-size: 17px; font-weight: 600; color: rgba(255,255,255,.92); }
+.promo-cta { display: flex; align-items: center; gap: 16px; flex-wrap: wrap; margin-top: 8px; }
+.btn.promo-btn { background: #fff; color: #1a1816; border-color: #fff; font-size: 16px; padding: 12px 12px 12px 22px; box-shadow: 0 12px 24px -12px rgba(80, 20, 0, .6); }
+.btn.promo-btn:hover { background: #1a1816; color: #fff; border-color: #1a1816; }
+.btn.promo-btn.arrow i { background: #ffe7d6; color: #c2410c; }
+.btn.promo-btn:hover.arrow i { background: rgba(255,255,255,.16); color: #fff; }
+.promo-until { font-size: 14px; font-weight: 700; color: rgba(255,255,255,.9); }
+.promo-count { display: flex; flex-direction: column; align-items: center; justify-content: center; min-width: 150px; padding: 22px 20px;
+  border-radius: 22px; background: rgba(26, 24, 22, .88); color: #fff; text-align: center; transform: rotate(3deg); }
+.promo-n { font-size: 64px; font-weight: 800; line-height: .9; letter-spacing: -.04em; font-variant-numeric: tabular-nums; color: #ffb21e; }
+.promo-u { font-size: 18px; font-weight: 800; text-transform: uppercase; letter-spacing: .08em; }
+.promo-count small { margin-top: 6px; font-size: 12.5px; font-weight: 600; color: #cfc8be; }
+@media (prefers-reduced-motion: reduce) { .promo-glow, .promo::after, .promo-dot { animation: none; } }
+@media (max-width: 860px) {
+  .promo { grid-template-columns: 1fr; gap: 18px; padding: 28px 24px; }
+  .promo-big { font-size: 84px; }
+  .promo-count { flex-direction: row; gap: 10px; align-items: baseline; transform: none; justify-self: start; padding: 14px 18px; }
+  .promo-n { font-size: 40px; }
+}
 
 /* Asesor en dos pasos + comparación completa */
 .steps { display: flex; flex-direction: column; gap: 14px; align-self: start; }

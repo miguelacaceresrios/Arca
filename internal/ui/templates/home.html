@@ -14,9 +14,20 @@
 </section>
 {{end}}
 {{with .Promo}}<section class="promo" aria-label="Promoción">
-  <div class="promo-badge">{{.Badge}}</div>
-  <div class="promo-text"><b>{{.Title}}</b><span>{{.Text}}</span></div>
-  {{if and $.Contact $.Contact.WhatsApp}}<a class="btn light arrow" href="{{waMsg $.Contact.WhatsApp .Message}}" target="_blank" rel="noopener">{{.Button}} <i>{{template "arrow"}}</i></a>{{else}}<a class="btn light arrow" href="#adquirir">{{.Button}} <i>{{template "arrow"}}</i></a>{{end}}
+  <div class="promo-glow" aria-hidden="true"></div>
+  <div class="promo-big" aria-hidden="true">{{.Badge}}</div>
+  <div class="promo-body">
+    <p class="promo-kick"><span class="promo-dot" aria-hidden="true"></span>Oferta por tiempo limitado</p>
+    <h2 class="promo-title">{{.Title}}</h2>
+    <p class="promo-text">{{.Text}}</p>
+    <div class="promo-cta">
+      {{if and $.Contact $.Contact.WhatsApp}}<a class="btn promo-btn arrow" href="{{waMsg $.Contact.WhatsApp .Message}}" target="_blank" rel="noopener">{{.Button}} <i>{{template "arrow"}}</i></a>{{else}}<a class="btn promo-btn arrow" href="#adquirir">{{.Button}} <i>{{template "arrow"}}</i></a>{{end}}
+      {{if .UntilText}}<span class="promo-until">Válido hasta el {{.UntilText}}</span>{{end}}
+    </div>
+  </div>
+  {{if .DaysLeft}}<div class="promo-count" role="timer" aria-label="Quedan {{.DaysLeft}} días">
+    <span class="promo-n">{{.DaysLeft}}</span><span class="promo-u">{{if eq .DaysLeft 1}}día{{else}}días{{end}}</span><small>{{if eq .DaysLeft 1}}¡Último día!{{else}}para que se acabe{{end}}</small>
+  </div>{{end}}
 </section>{{end}}
 
 <main>

@@ -992,17 +992,32 @@ func (s *Server) finishSelfUpdate(w http.ResponseWriter) {
 	}()
 }
 
+// promoView es la promo lista para pintar: con los días que faltan y la fecha en palabras.
+type promoView struct {
+	catalog.Promo
+	DaysLeft  int    // días que quedan contando hoy; 0 si no tiene fecha
+	UntilText string // "31 de enero"
+}
+
+var meses = [...]string{"enero", "febrero", "marzo", "abril", "mayo", "junio", "julio", "agosto", "septiembre", "octubre", "noviembre", "diciembre"}
+
 // activePromo es la promo a mostrar hoy, o nil. Llamar con s.mu tomado.
-func (s *Server) activePromo() *catalog.Promo {
-	if !s.promo.Active(s.cfg.Now()) {
+func (s *Server) activePromo() *promoView {
+	now := s.cfg.Now()
+	if !s.promo.Active(now) {
 		return nil
 	}
-	p := *s.promo
-	if p.Button == "" {
-		p.Button = "Lo quiero"
+	v := &promoView{Promo: *s.promo}
+	if v.Button == "" {
+		v.Button = "Lo quiero"
 	}
-	if p.Message == "" {
-		p.Message = "Hola, vi la promoción \"" + p.Title + "\" en Arca y la quiero."
+	if v.Message == "" {
+		v.Message = "Hola, vi la promoción \"" + v.Title + "\" en Arca y la quiero."
 	}
-	return &p
+	if end, err := time.ParseInLocation("2006-01-02", v.Until, now.Location()); err == nil {
+		today := time.Date(now.Year(), now.Month(), now.Day(), 0, 0, 0, 0, now.Location())
+		v.DaysLeft = int(end.Sub(today).Hours()/24+0.5) + 1
+		v.UntilText = fmt.Sprintf("%d de %s", end.Day(), meses[end.Month()-1])
+	}
+	return v
 }
