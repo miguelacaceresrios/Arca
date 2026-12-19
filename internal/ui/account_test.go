@@ -9,7 +9,7 @@ import (
 func TestAccountPage(t *testing.T) {
 	e := newEnv(t, "")
 	_, body := e.get("/cuenta")
-	if !strings.Contains(body, "Datos del negocio") || !strings.Contains(body, "todavía no tiene licencias") {
+	if !strings.Contains(body, "Datos del negocio") || !strings.Contains(body, "aún no tiene licencias") {
 		t.Fatalf("cuenta vacía: %s", body)
 	}
 	// Con una licencia, propone el nombre del negocio de la licencia.
@@ -18,7 +18,7 @@ func TestAccountPage(t *testing.T) {
 	if !strings.Contains(body, `value="Ferretería El Tornillo"`) {
 		t.Fatal("no propone el nombre de la licencia")
 	}
-	if !strings.Contains(body, "No vence") {
+	if !strings.Contains(body, "Para siempre") {
 		t.Fatal("no lista la licencia")
 	}
 	// Sin nombre no guarda.

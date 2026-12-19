@@ -27,6 +27,30 @@ type Account struct {
 
 func (a Account) Empty() bool { return a == Account{} }
 
+// Initials son las dos letras del círculo del perfil ("Ferretería El Tornillo" → "FE").
+func (a Account) Initials() string {
+	var out []rune
+	for _, w := range strings.Fields(a.Business) {
+		r := []rune(w)
+		out = append(out, []rune(strings.ToUpper(string(r[0])))...)
+		if len(out) == 2 {
+			break
+		}
+	}
+	if len(out) == 0 {
+		return "?"
+	}
+	return string(out)
+}
+
+// FirstName es el primer nombre de la persona de contacto, para saludarla.
+func (a Account) FirstName() string {
+	if f := strings.Fields(a.Person); len(f) > 0 {
+		return f[0]
+	}
+	return ""
+}
+
 // Line resume la cuenta para un mensaje: "Ferretería El Tornillo, NIT 900…, Cali".
 func (a Account) Line() string {
 	var parts []string
@@ -134,11 +158,18 @@ func (s *Server) renderAccount(w http.ResponseWriter, a Account, saved bool, err
 	s.mu.Lock()
 	contact := s.contact
 	s.mu.Unlock()
-	data := map[string]any{"Page": "cuenta", "Acc": a, "Saved": saved, "Error": errMsg, "Apps": apps, "Licenses": lics,
+	active := 0
+	for _, ap := range apps {
+		if ap.Paid && ap.OK {
+			active++
+		}
+	}
+	data := map[string]any{"Page": "cuenta", "Active": active, "Acc": a, "Saved": saved, "Error": errMsg, "Apps": apps, "Licenses": lics,
 		"Machine": s.cfg.Machine, "Contact": contact}
 	if contact != nil && contact.WhatsApp != "" {
 		base := "https://wa.me/" + contact.WhatsApp + "?text="
 		data["WaExtra"] = base + url.QueryEscape(s.waText("Hola, quiero activar Atta en otro equipo. El código de mi equipo principal es "+s.cfg.Machine+"."))
+		data["WaHelp"] = base + url.QueryEscape(s.waText("Hola, necesito ayuda con Arca. El código de mi equipo es "+s.cfg.Machine+"."))
 		data["WaRenew"] = base + url.QueryEscape(s.waText("Hola, quiero renovar o revisar mis licencias. El código de mi equipo es "+s.cfg.Machine+"."))
 	}
 	s.render(w, "account", data)

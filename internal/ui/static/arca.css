@@ -444,12 +444,41 @@ body > footer a { color: inherit; }
 .cell div { font-weight: 700; font-size: 14px; }
 @media (max-width: 720px) { .cgrid { grid-template-columns: 1fr; } }
 
-/* Mi cuenta */
+/* Mi cuenta: tarjeta del negocio a la izquierda, lo demás a la derecha */
+main.account { max-width: 1080px; padding-top: 64px; }
+.acc-layout { display: grid; grid-template-columns: 320px minmax(0, 1fr); gap: 24px; align-items: start; }
+.acc-main .panel:first-child { margin-top: 0; }
+.acc-card { position: sticky; top: 24px; background: var(--surface); border: 1px solid var(--line); border-radius: 20px; padding: 30px 26px 24px;
+  text-align: center; display: flex; flex-direction: column; align-items: center; gap: 6px; box-shadow: 0 24px 50px -36px rgba(40,30,10,.35); }
+.acc-avatar { width: 84px; height: 84px; border-radius: 50%; background: var(--ink); color: var(--paper); display: grid; place-items: center;
+  font-size: 30px; font-weight: 700; letter-spacing: -.02em; margin-bottom: 10px; }
+.acc-card h2 { margin: 0; font-size: 21px; line-height: 1.25; }
+.acc-sub { margin: 0; font-size: 14px; color: var(--muted); }
+.acc-stats { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; width: 100%; margin: 16px 0 4px; }
+.acc-stats div { background: var(--paper); border-radius: 12px; padding: 12px 8px; display: flex; flex-direction: column; gap: 2px; }
+.acc-stats b { font-size: 26px; line-height: 1; }
+.acc-stats span { font-size: 12.5px; font-weight: 600; color: var(--muted); }
+.acc-code { width: 100%; text-align: left; border-top: 1px solid var(--line); margin-top: 12px; padding-top: 14px; }
+.acc-code > span { font-size: 12.5px; font-weight: 600; color: var(--muted); }
+.acc-code div { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-top: 4px; }
+.acc-code b { font-size: 14px; font-weight: 500; }
+.acc-help { width: 100%; justify-content: space-between; margin-top: 14px; }
+.acc-note { margin: 10px 0 0; font-size: 12.5px; color: var(--muted); }
 .acc-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px 18px; margin-bottom: 18px; }
 .acc-grid label { display: flex; flex-direction: column; gap: 6px; font-weight: 700; font-size: 14px; }
+.acc-grid label small { font-weight: 500; color: var(--muted); }
 .acc-grid input { font-weight: 400; }
+.acc-apps { list-style: none; margin: 0; padding: 0; }
+.acc-apps li { display: flex; align-items: center; gap: 14px; padding: 14px 0; border-top: 1px solid var(--line); }
+.acc-apps li:first-child { border-top: 0; padding-top: 0; }
+.acc-apps li > div { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+.acc-apps small { font-size: 13px; color: var(--muted); }
+.acc-apps em { font-style: normal; font-size: 13.5px; text-align: right; }
+.acc-ico { width: 40px; height: 40px; border-radius: 11px; background: var(--tint); display: grid; place-items: center; font-weight: 700; font-size: 14px; flex: none; }
 .acc-ok { color: var(--ok); font-weight: 600; }
 .acc-bad { color: var(--muted); font-weight: 600; }
-.acc-machine { margin: 18px 0 16px; }
-.settings .list { margin-bottom: 4px; }
+.acc-empty { background: var(--paper); border-radius: 14px; padding: 22px; text-align: center; }
+.acc-empty p { margin: 0 0 12px !important; }
+.acc-actions { margin-top: 18px; }
+@media (max-width: 900px) { .acc-layout { grid-template-columns: 1fr; } .acc-card { position: static; } }
 @media (max-width: 640px) { .acc-grid { grid-template-columns: 1fr; } }
