@@ -218,7 +218,7 @@ var funcs = template.FuncMap{
 	},
 	"seq":   func(n int) []int { return make([]int, n) },
 	"lower": strings.ToLower,
-	// family y edition parten "Atta Ferretería" en "Atta" y "Ferretería".
+	// family y edition parten "Camponotus Ferretería" en "Camponotus" y "Ferretería".
 	"family":  func(name string) string { f, _, _ := strings.Cut(name, " "); return f },
 	"edition": func(name string) string { _, e, _ := strings.Cut(name, " "); return e },
 	// priceMain y priceSub parten "$1.500.000 · pago único" en el valor y la aclaración.

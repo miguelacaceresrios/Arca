@@ -168,7 +168,7 @@ func (s *Server) renderAccount(w http.ResponseWriter, a Account, saved bool, err
 		"Machine": s.cfg.Machine, "Contact": contact}
 	if contact != nil && contact.WhatsApp != "" {
 		base := "https://wa.me/" + contact.WhatsApp + "?text="
-		data["WaExtra"] = base + url.QueryEscape(s.waText("Hola, quiero activar Atta en otro equipo. El código de mi equipo principal es "+s.cfg.Machine+"."))
+		data["WaExtra"] = base + url.QueryEscape(s.waText("Hola, quiero usar mi programa en otro equipo. El código de mi equipo principal es "+s.cfg.Machine+"."))
 		data["WaHelp"] = base + url.QueryEscape(s.waText("Hola, necesito ayuda con Arca. El código de mi equipo es "+s.cfg.Machine+"."))
 		data["WaRenew"] = base + url.QueryEscape(s.waText("Hola, quiero renovar o revisar mis licencias. El código de mi equipo es "+s.cfg.Machine+"."))
 	}
