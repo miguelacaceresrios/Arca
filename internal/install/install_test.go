@@ -186,3 +186,38 @@ func TestSafeName(t *testing.T) {
 		}
 	}
 }
+
+// Atta Ferretería pasó a llamarse Camponotus (0.4.0): mismo id, otro nombre y otro .exe. La
+// actualización debe abrir el .exe nuevo con los mismos datos.
+func TestUpdateRenamedProgramKeepsData(t *testing.T) {
+	m, r, pub := setup(t)
+	src := catalog.Dir{Path: r.Dir}
+	app := catalog.App{ID: "atta-ferreteria", Name: "Atta Ferretería", Version: "0.3.9", Paid: true,
+		Args: []string{"-datos", "{datos}", "-edicion", "ferreteria"}}
+	r.Add(t, app, "atta.exe", testkit.Zip(t, map[string]string{"atta.exe": "atta"}))
+	if err := m.Install(context.Background(), src, load(t, r, pub, app.ID), nil); err != nil {
+		t.Fatal(err)
+	}
+	os.MkdirAll(m.DataDir(app.ID), 0o755)
+	os.WriteFile(filepath.Join(m.DataDir(app.ID), "atta.db"), []byte("ventas del cliente"), 0o600)
+
+	app.Name, app.Version = "Camponotus Ferretería", "0.4.0"
+	r.Add(t, app, "camponotus.exe", testkit.Zip(t, map[string]string{"camponotus.exe": "camponotus"}))
+	if err := m.Install(context.Background(), src, load(t, r, pub, app.ID), nil); err != nil {
+		t.Fatal(err)
+	}
+	got, _ := m.List()
+	if a := got[app.ID]; a.Exec != "camponotus.exe" || a.Name != "Camponotus Ferretería" || a.Version != "0.4.0" {
+		t.Fatalf("quedó %+v", a)
+	}
+	cmd, err := m.Command(app.ID, "")
+	if err != nil {
+		t.Fatal(err)
+	}
+	if filepath.Base(cmd.Path) != "camponotus.exe" || cmd.Args[2] != m.DataDir(app.ID) {
+		t.Fatalf("abre %s %q", cmd.Path, cmd.Args)
+	}
+	if b, _ := os.ReadFile(filepath.Join(m.DataDir(app.ID), "atta.db")); string(b) != "ventas del cliente" {
+		t.Fatal("la actualización tocó los datos")
+	}
+}
