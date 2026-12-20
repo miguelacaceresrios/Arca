@@ -222,6 +222,7 @@ func (s *Server) renderAccount(w http.ResponseWriter, a Account, saved bool, err
 		base := "https://wa.me/" + contact.WhatsApp + "?text="
 		data["WaExtra"] = base + url.QueryEscape(s.waText("Hola, quiero usar mi programa en otro equipo. El código de mi equipo principal es "+s.cfg.Machine+"."))
 		data["WaHelp"] = base + url.QueryEscape(s.waText("Hola, necesito ayuda con Arca. El código de mi equipo es "+s.cfg.Machine+"."))
+		data["WaMove"] = base + url.QueryEscape(s.waText("Hola, cambié de computador y quiero pasar mis licencias a este. El código de este equipo nuevo es "+s.cfg.Machine+"."))
 		data["WaRenew"] = base + url.QueryEscape(s.waText("Hola, quiero renovar o revisar mis licencias. El código de mi equipo es "+s.cfg.Machine+"."))
 	}
 	s.render(w, "account", data)

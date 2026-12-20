@@ -10,7 +10,7 @@ import (
 func TestAccountPage(t *testing.T) {
 	e := newEnv(t, "")
 	_, body := e.get("/cuenta")
-	if !strings.Contains(body, "Datos del negocio") || !strings.Contains(body, "aún no tiene licencias") {
+	if !strings.Contains(body, "Datos del negocio") || !strings.Contains(body, "aún no tiene licencias") || !strings.Contains(body, "¿Cambiaste de computador?") {
 		t.Fatalf("cuenta vacía: %s", body)
 	}
 	// Con una licencia, propone el nombre del negocio de la licencia.

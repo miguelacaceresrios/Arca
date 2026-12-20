@@ -485,5 +485,15 @@ main.account { max-width: 1080px; padding-top: 64px; }
 .acc-empty { background: var(--paper); border-radius: 14px; padding: 22px; text-align: center; }
 .acc-empty p { margin: 0 0 12px !important; }
 .acc-actions { margin-top: 18px; }
+.acc-move { display: flex; align-items: center; justify-content: space-between; gap: 18px; margin-top: 20px; padding: 16px 18px;
+  background: var(--paper); border-radius: 14px; }
+.acc-move div { display: flex; flex-direction: column; gap: 4px; }
+.acc-move small { color: var(--soft); line-height: 1.5; }
+.acc-move .btn { flex: none; }
+@media (max-width: 700px) { .acc-move { flex-direction: column; align-items: stretch; } }
 @media (max-width: 900px) { .acc-layout { grid-template-columns: 1fr; } .acc-card { position: static; } }
 @media (max-width: 640px) { .acc-grid { grid-template-columns: 1fr; } }
+
+/* Código de otro computador: ofrecer el traslado */
+.move-box { background: var(--tint); border-radius: 14px; padding: 16px 18px; margin: 10px 0 14px; }
+.move-box p { margin: 0 0 12px; line-height: 1.55; }

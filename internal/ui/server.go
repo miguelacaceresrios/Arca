@@ -828,7 +828,11 @@ func (s *Server) codesAdd(w http.ResponseWriter, r *http.Request) {
 		data := map[string]any{"Machine": s.cfg.Machine, "Valid": ent.Valid, "Invalid": ent.Invalid, "Code": code,
 			"Names": s.names(), "Page": "codigos"}
 		if l, err := license.Validate(s.cfg.PublicKey, code, s.cfg.Machine, s.cfg.Now()); err != nil {
-			data["Error"] = "Ese código no sirve en este equipo: " + err.Error()
+			if old, perr := license.Parse(s.cfg.PublicKey, code); perr == nil && old.Machine != s.cfg.Machine {
+				data["Move"] = s.moveData(old) // código bueno, de otro computador: se ofrece el traslado
+			} else {
+				data["Error"] = "Ese código no sirve en este equipo: " + err.Error()
+			}
 		} else {
 			data["Preview"] = l
 		}
@@ -846,6 +850,21 @@ func (s *Server) codesAdd(w http.ResponseWriter, r *http.Request) {
 	s.log.Info("código activado", "id", l.ID, "cliente", l.Customer, "apps", strings.Join(l.Apps, ","))
 	s.setFlash("ok", "Código activado para "+l.Customer+". Ya puedes instalar: "+s.appNames(l.Apps)+".")
 	back(w, r, "/")
+}
+
+// moveData arma el aviso de traslado: el código es legítimo pero de otro computador (el cliente
+// cambió de equipo). Lleva el mensaje de WhatsApp con todo lo que hace falta para emitir el nuevo.
+func (s *Server) moveData(l *license.License) map[string]any {
+	d := map[string]any{"Customer": l.Customer, "Apps": s.appNames(l.Apps), "Old": l.Machine}
+	s.mu.Lock()
+	contact := s.contact
+	s.mu.Unlock()
+	if contact != nil && contact.WhatsApp != "" {
+		msg := "Hola, cambié de computador. Quiero pasar mi licencia " + l.ID + " (" + l.Customer + ": " + s.appNames(l.Apps) +
+			") del equipo " + l.Machine + " a este equipo nuevo: " + s.cfg.Machine + "."
+		d["Wa"] = "https://wa.me/" + contact.WhatsApp + "?text=" + url.QueryEscape(s.waText(msg))
+	}
+	return d
 }
 
 // names traduce identificadores de app a sus nombres (del catálogo o de lo instalado).
