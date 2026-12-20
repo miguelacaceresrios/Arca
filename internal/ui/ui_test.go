@@ -145,7 +145,7 @@ func TestFullFlowFromUSB(t *testing.T) {
 	if v := e.waitJob("cicada"); v.Err != "" {
 		t.Fatal(v.Err)
 	}
-	body = e.post("/abrir/cicada", nil) // lleva primero a / (la tarea se limpia al verla)
+	e.post("/abrir/cicada", nil) // lleva primero a / (la tarea se limpia al verla)
 	if len(e.launched) != 1 || filepath.Base(e.launched[0].Path) != "cicada.exe" {
 		t.Fatalf("no abrió cicada: %v", e.launched)
 	}
@@ -188,7 +188,7 @@ func TestFullFlowFromUSB(t *testing.T) {
 	if v := e.waitJob("atta-ferreteria"); v.Err != "" {
 		t.Fatal(v.Err)
 	}
-	_, body = e.get("/tarea/atta-ferreteria") // la tarea terminada redirige y avisa
+	e.get("/tarea/atta-ferreteria") // la tarea terminada redirige y avisa
 	apps, _ := e.srv.Manager().List()
 	if apps["atta-ferreteria"].Version != "0.3.0" {
 		t.Fatal("no actualizó")
