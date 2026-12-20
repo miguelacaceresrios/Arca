@@ -934,6 +934,8 @@ func (s *Server) Open(id string) error {
 	if err != nil {
 		return err
 	}
+	acc, _ := s.account()
+	cmd.Env = append(os.Environ(), acc.Env()...)
 	if err := s.cfg.Launch(cmd); err != nil {
 		return fmt.Errorf("no se pudo abrir %s: %w", a.Name, err)
 	}
@@ -952,6 +954,10 @@ func (s *Server) uninstall(w http.ResponseWriter, r *http.Request) {
 	} else {
 		if s.cfg.Shortcuts {
 			platform.RemoveShortcut(name)
+			if acc, saved := s.account(); saved {
+				platform.RemoveShortcut(acc.Business) // apuntaba quizá a la app que se fue
+				s.businessShortcut(acc)
+			}
 		}
 		s.log.Info("app desinstalada", "app", id)
 		s.setFlash("ok", name+" se desinstaló. Sus datos se conservan: si la vuelves a instalar, sigue donde ibas.")

@@ -11,6 +11,8 @@ import (
 	"strings"
 	"unicode/utf8"
 
+	"github.com/miguelacaceresrios/arca/internal/install"
+	"github.com/miguelacaceresrios/arca/internal/platform"
 	"github.com/miguelacaceresrios/arca/internal/selfupdate"
 )
 
@@ -69,6 +71,56 @@ func (a Account) Line() string {
 func (s *Server) accountPath() string { return filepath.Join(s.cfg.Root, "cuenta.json") }
 
 // account lee los datos guardados; si no hay, propone el nombre y NIT de la primera licencia.
+// mainApp es el programa del negocio: el primero de pago instalado (o, si no hay, el primero
+// gratis), sin contar a Arca. Vacío si no hay ninguno.
+func mainApp(apps map[string]install.Installed) (install.Installed, bool) {
+	var best install.Installed
+	found := false
+	for _, a := range apps {
+		if a.ID == selfupdate.ID {
+			continue
+		}
+		if !found || (a.Paid && !best.Paid) || (a.Paid == best.Paid && a.ID < best.ID) {
+			best, found = a, true
+		}
+	}
+	return best, found
+}
+
+// businessShortcut deja en el escritorio un ícono con el nombre del negocio que abre su programa
+// directo: el cliente no tiene que distinguir entre Arca y el programa.
+func (s *Server) businessShortcut(a Account) bool {
+	if !s.cfg.Shortcuts || s.cfg.Exe == "" || strings.TrimSpace(a.Business) == "" {
+		return false
+	}
+	apps, err := s.mgr.List()
+	if err != nil {
+		return false
+	}
+	app, ok := mainApp(apps)
+	if !ok || strings.EqualFold(a.Business, app.Name) {
+		return false
+	}
+	exe := filepath.Join(s.mgr.VersionDir(app.ID, app.Version), filepath.FromSlash(app.Exec))
+	if err := platform.CreateShortcut(a.Business, s.cfg.Exe, "-abrir "+app.ID, exe, true); err != nil {
+		s.log.Warn("acceso directo del negocio", "error", err)
+		return false
+	}
+	return true
+}
+
+// Env son las variables con las que el programa abierto rellena su configuración inicial.
+func (a Account) Env() []string {
+	var out []string
+	for k, v := range map[string]string{"ARCA_NEGOCIO": a.Business, "ARCA_NIT": a.NIT,
+		"ARCA_CONTACTO": a.Person, "ARCA_TELEFONO": a.Phone, "ARCA_CIUDAD": a.City} {
+		if v = strings.TrimSpace(v); v != "" {
+			out = append(out, k+"="+v)
+		}
+	}
+	return out
+}
+
 func (s *Server) account() (Account, bool) {
 	var a Account
 	if b, err := os.ReadFile(s.accountPath()); err == nil && json.Unmarshal(b, &a) == nil {
@@ -212,10 +264,18 @@ func (s *Server) accountSave(w http.ResponseWriter, r *http.Request) {
 		s.renderAccount(w, a, false, "El correo no parece válido. Ejemplo: ana@gmail.com")
 		return
 	}
+	old, _ := s.account()
 	if err := s.saveAccount(a); err != nil {
 		s.renderAccount(w, a, false, "No se pudo guardar: "+friendly(err))
 		return
 	}
-	s.setFlash("ok", "Listo, guardamos los datos de "+a.Business+". Irán solos en tus mensajes de compra y soporte.")
+	if old.Business != "" && old.Business != a.Business && s.cfg.Shortcuts {
+		platform.RemoveShortcut(old.Business)
+	}
+	msg := "Listo, guardamos los datos de " + a.Business + ". Irán solos en tus mensajes de compra y soporte."
+	if s.businessShortcut(a) {
+		msg += " En el escritorio quedó un ícono con su nombre para abrir el programa directo."
+	}
+	s.setFlash("ok", msg)
 	back(w, r, "/cuenta")
 }

@@ -66,6 +66,9 @@ func (s *Server) startJob(o offer) {
 			if serr := platform.CreateShortcut(o.App.Name, s.cfg.Exe, "-abrir "+o.App.ID, exe, true); serr != nil {
 				s.log.Warn("acceso directo", "app", o.App.ID, "error", serr) // no impide usar la app
 			}
+			if acc, saved := s.account(); saved {
+				s.businessShortcut(acc)
+			}
 		}
 		if err != nil {
 			s.log.Error("instalación falló", "app", o.App.ID, "error", err)

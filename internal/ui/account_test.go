@@ -1,6 +1,7 @@
 package ui
 
 import (
+	"github.com/miguelacaceresrios/arca/internal/install"
 	"net/url"
 	"strings"
 	"testing"
@@ -36,5 +37,38 @@ func TestAccountPage(t *testing.T) {
 	}
 	if body := e.post("/cuenta", url.Values{"negocio": {"X"}, "correo": {"sin-arroba"}}); !strings.Contains(body, "no parece válido") {
 		t.Fatal("correo inválido aceptado")
+	}
+}
+
+func TestAccountEnv(t *testing.T) {
+	env := Account{Business: "Ferretería Luz", NIT: "900123456-8", City: " ", Person: "Ana"}.Env()
+	got := strings.Join(env, "|")
+	for _, w := range []string{"ARCA_NEGOCIO=Ferretería Luz", "ARCA_NIT=900123456-8", "ARCA_CONTACTO=Ana"} {
+		if !strings.Contains(got, w) {
+			t.Errorf("falta %q en %q", w, got)
+		}
+	}
+	if strings.Contains(got, "ARCA_CIUDAD") || strings.Contains(got, "ARCA_TELEFONO") {
+		t.Errorf("no debe mandar campos vacíos: %q", got)
+	}
+}
+
+func TestMainApp(t *testing.T) {
+	if _, ok := mainApp(nil); ok {
+		t.Fatal("sin apps no hay programa del negocio")
+	}
+	apps := map[string]install.Installed{
+		"arca":             {ID: "arca", Paid: true},
+		"tiquetera":        {ID: "tiquetera"},
+		"atta-ferreteria":  {ID: "atta-ferreteria", Paid: true},
+		"atta-compraventa": {ID: "atta-compraventa", Paid: true},
+	}
+	if a, _ := mainApp(apps); a.ID != "atta-compraventa" {
+		t.Fatalf("debe elegir el primer programa de pago, eligió %q", a.ID)
+	}
+	delete(apps, "atta-ferreteria")
+	delete(apps, "atta-compraventa")
+	if a, _ := mainApp(apps); a.ID != "tiquetera" {
+		t.Fatalf("sin programas de pago usa el gratis, eligió %q", a.ID)
 	}
 }
