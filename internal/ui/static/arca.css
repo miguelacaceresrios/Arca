@@ -36,6 +36,11 @@ b { font-weight: 600; }
   border-bottom: 2px solid transparent; margin-bottom: -1px; transition: color .2s, border-color .2s; }
 .top nav a:hover { color: var(--ink); }
 .top nav a.on { color: var(--ink); border-bottom-color: var(--ink); }
+.top nav a.avatar { align-self: center; justify-content: center; width: 36px; height: 36px; border: 0; border-radius: 50%;
+  background: var(--tint); color: var(--soft); overflow: hidden; transition: background .15s, color .15s; }
+.top nav a.avatar svg { width: 32px; height: 32px; margin-top: 9px; flex: none; fill: currentColor; }
+.nav-r a.avatar { margin-left: -12px; }
+.top nav a.avatar:hover, .top nav a.avatar.on { background: var(--line2); color: var(--ink); }
 .brand { text-decoration: none; font-size: 20px; font-weight: 800; letter-spacing: .38em; text-transform: uppercase; color: var(--ink); padding-left: .34em; }
 .dev { background: #efe6cf; color: #5d4a1a; padding: 8px var(--gutter); font-size: 13.5px; text-align: center; }
 
