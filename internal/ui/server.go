@@ -218,6 +218,7 @@ var funcs = template.FuncMap{
 	},
 	"seq":   func(n int) []int { return make([]int, n) },
 	"lower": strings.ToLower,
+	"upper": strings.ToUpper,
 	// family y edition parten "Camponotus Ferretería" en "Camponotus" y "Ferretería".
 	"family":  func(name string) string { f, _, _ := strings.Cut(name, " "); return f },
 	"edition": func(name string) string { _, e, _ := strings.Cut(name, " "); return e },
@@ -320,6 +321,7 @@ func (s *Server) routes() {
 	s.mux.HandleFunc("POST /codigos", s.codesAdd)
 	s.mux.HandleFunc("POST /buscar", s.rescan)
 	s.mux.HandleFunc("POST /carpeta", s.chooseDir)
+	s.mux.HandleFunc("POST /ajustes/tema", s.themeSave)
 	s.mux.HandleFunc("POST /instalar/{id}", s.installStart)
 	s.mux.HandleFunc("GET /tarea/{id}", s.jobPage)
 	s.mux.HandleFunc("POST /tarea/{id}/cancelar", s.jobCancel)
@@ -397,6 +399,8 @@ func (s *Server) render(w http.ResponseWriter, name string, data map[string]any)
 	data["AssetV"] = assetV
 	data["Flash"] = s.takeFlash()
 	data["DevKey"] = s.cfg.DevKey
+	data["Theme"] = s.theme()
+	data["Themes"] = themes
 	if data["Page"] == nil {
 		data["Page"] = "apps"
 	}

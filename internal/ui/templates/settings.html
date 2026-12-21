@@ -16,6 +16,18 @@
   <p class="note">Tus datos viven aparte de los programas: actualizar o desinstalar no los borra.</p>
 </section>
 
+<section class="panel" aria-labelledby="s-tema">
+  <h2 id="s-tema">Apariencia</h2>
+  <div class="themes">{{range .Themes}}
+    <form method="post" action="/ajustes/tema"><input type="hidden" name="t" value="{{$.Token}}"><input type="hidden" name="tema" value="{{.ID}}">
+      <button class="theme-opt{{if eq .ID $.Theme}} on{{end}}" {{if eq .ID $.Theme}}aria-pressed="true"{{end}}>
+        <span class="swatch sw-{{.ID}}" aria-hidden="true"><i></i><i></i></span>
+        <b>{{.Name}}</b><small>{{.Sub}}</small>
+      </button>
+    </form>{{end}}
+  </div>
+</section>
+
 <section class="panel" aria-labelledby="s-cat">
   <h2 id="s-cat">De dónde salen los programas</h2>
   <ul class="sources">
