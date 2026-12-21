@@ -445,22 +445,21 @@ body > footer a { color: inherit; }
 
 /* Oferta: tarjeta dentro del hero, misma familia que las tarjetas de programas */
 .hero-promo { display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); align-items: center; gap: 56px; }
-.promo { background: var(--surface); border-radius: 24px; padding: 14px; display: flex; flex-direction: column; gap: 4px;
-  box-shadow: 0 24px 50px -30px rgba(40,30,10,.35); max-width: 460px; justify-self: end; width: 100%; }
-/* Afiche: colores fijos de papel impreso, igual en claro y en oscuro */
-.poster { background: #e7dcc6; border-radius: 16px; padding: 22px 22px 24px; overflow: hidden; text-align: left; }
+/* Promo como afiche: sin tarjeta, las letras van sueltas sobre la página (como un cartel) */
+.promo { display: flex; flex-direction: column; gap: 18px; max-width: 470px; justify-self: end; width: 100%; padding: 6px 24px 6px 0; }
+.poster { text-align: left; }
 .poster p { margin: 0; text-transform: uppercase; }
-.poster-num { font-size: clamp(88px, 9vw, 128px); font-weight: 800; line-height: .86; letter-spacing: -.065em; color: #3f6f52;
-  text-shadow: 1px 1px 0 #1a1816, 2px 2px 0 #1a1816, 3px 3px 0 #1a1816, 4px 4px 0 #1a1816, 5px 5px 0 #1a1816, 6px 6px 0 #1a1816, 7px 7px 0 #1a1816, 8px 8px 0 #1a1816; }
-.poster-word { margin-top: 10px !important; font-size: clamp(40px, 4.2vw, 56px); font-weight: 800; line-height: .9; letter-spacing: -.045em; color: #fbf6ec;
-  text-shadow: 1px 1px 0 #1a1816, 2px 2px 0 #1a1816, 3px 3px 0 #1a1816, 4px 4px 0 #1a1816, 5px 5px 0 #1a1816, 6px 6px 0 #1a1816; }
-.poster-band { display: inline-block; margin-top: 16px !important; background: #fbf6ec; color: #1a1816; font-size: 17px; font-weight: 800; letter-spacing: .02em;
-  padding: 6px 12px; box-shadow: 5px 5px 0 #1a1816; }
-.promo-foot { padding: 12px 10px 6px; display: flex; flex-direction: column; gap: 8px; }
-.promo-name { margin: 0; font-size: 15px; font-weight: 700; color: var(--ok); }
-.promo-name span { color: var(--muted); font-weight: 600; }
-.promo-text { margin: 0; font-size: 14.5px; line-height: 1.5; color: var(--soft); }
-.promo-list { list-style: none; margin: 2px 0 4px; padding: 0; display: flex; flex-wrap: wrap; gap: 6px 16px; }
+.poster-num { font-size: clamp(104px, 11vw, 160px); font-weight: 800; line-height: .84; letter-spacing: -.065em; color: var(--ok);
+  text-shadow: 1px 1px 0 var(--ink), 2px 2px 0 var(--ink), 3px 3px 0 var(--ink), 4px 4px 0 var(--ink), 5px 5px 0 var(--ink), 6px 6px 0 var(--ink), 7px 7px 0 var(--ink), 8px 8px 0 var(--ink), 9px 9px 0 var(--ink), 10px 10px 0 var(--ink), 11px 11px 0 var(--ink), 12px 12px 0 var(--ink), 13px 13px 0 var(--ink), 14px 14px 0 var(--ink), 15px 15px 0 var(--ink), 16px 16px 0 var(--ink); }
+.poster-word { margin-top: 14px !important; font-size: clamp(50px, 5.2vw, 72px); font-weight: 800; line-height: .88; letter-spacing: -.045em;
+  color: var(--paper); text-shadow: 1px 1px 0 var(--ink), 2px 2px 0 var(--ink), 3px 3px 0 var(--ink), 4px 4px 0 var(--ink), 5px 5px 0 var(--ink), 6px 6px 0 var(--ink), 7px 7px 0 var(--ink), 8px 8px 0 var(--ink), 9px 9px 0 var(--ink), 10px 10px 0 var(--ink), 11px 11px 0 var(--ink), 12px 12px 0 var(--ink); }
+.poster-band { display: inline-block; margin-top: 20px !important; background: var(--surface); color: var(--ink); font-size: 19px; font-weight: 800;
+  letter-spacing: .02em; padding: 7px 14px; border: 2px solid var(--ink); box-shadow: 8px 8px 0 var(--ink); }
+.promo-foot { display: flex; flex-direction: column; gap: 8px; }
+.promo-name { margin: 0; font-size: 17px; font-weight: 700; color: var(--ok); }
+.promo-name span { color: var(--ink); font-weight: 700; }
+.promo-text { margin: 0; font-size: 15px; line-height: 1.5; color: var(--soft); }
+.promo-list { list-style: none; margin: 0 0 2px; padding: 0; display: flex; flex-wrap: wrap; gap: 6px 16px; }
 .promo-list li { display: flex; align-items: center; gap: 6px; font-size: 13.5px; font-weight: 600; }
 .promo-list svg { width: 14px; height: 14px; flex: none; color: var(--ok); }
 .promo-btn { justify-content: space-between; width: 100%; }
@@ -545,7 +544,7 @@ main.account { max-width: 1080px; padding-top: 64px; }
 :root[data-theme="oscuro"] .btn.light:hover { background: var(--surface); }
 :root[data-theme="oscuro"] .btn.arrow i { background: rgba(0,0,0,.12); }
 :root[data-theme="oscuro"] .stepper li.done i, :root[data-theme="oscuro"] .why li i { background: #24382b; border-color: #24382b; }
-:root[data-theme="oscuro"] .card, :root[data-theme="oscuro"] .apanel, :root[data-theme="oscuro"] .promo, :root[data-theme="oscuro"] .ed[open] { box-shadow: 0 1px 0 rgba(0,0,0,.2), 0 18px 40px -26px rgba(0,0,0,.7); }
+:root[data-theme="oscuro"] .card, :root[data-theme="oscuro"] .apanel, :root[data-theme="oscuro"] .ed[open] { box-shadow: 0 1px 0 rgba(0,0,0,.2), 0 18px 40px -26px rgba(0,0,0,.7); }
 :root[data-theme="oscuro"] img { opacity: .92; }
 :root[data-theme="oscuro"] .sw { box-shadow: inset 0 0 0 1.5px rgba(255,255,255,.35); }
 @media (prefers-color-scheme: dark) {
@@ -561,7 +560,7 @@ main.account { max-width: 1080px; padding-top: 64px; }
   :root[data-theme="sistema"] .btn.light:hover { background: var(--surface); }
   :root[data-theme="sistema"] .btn.arrow i { background: rgba(0,0,0,.12); }
   :root[data-theme="sistema"] .stepper li.done i, :root[data-theme="sistema"] .why li i { background: #24382b; border-color: #24382b; }
-  :root[data-theme="sistema"] .card, :root[data-theme="sistema"] .apanel, :root[data-theme="sistema"] .promo, :root[data-theme="sistema"] .ed[open] { box-shadow: 0 1px 0 rgba(0,0,0,.2), 0 18px 40px -26px rgba(0,0,0,.7); }
+  :root[data-theme="sistema"] .card, :root[data-theme="sistema"] .apanel, :root[data-theme="sistema"] .ed[open] { box-shadow: 0 1px 0 rgba(0,0,0,.2), 0 18px 40px -26px rgba(0,0,0,.7); }
   :root[data-theme="sistema"] img { opacity: .92; }
   :root[data-theme="sistema"] .sw { box-shadow: inset 0 0 0 1.5px rgba(255,255,255,.35); }
 }
