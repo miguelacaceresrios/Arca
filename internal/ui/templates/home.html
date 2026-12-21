@@ -220,14 +220,29 @@
 
 {{define "price"}}{{$d := ""}}{{if not .Entitled}}{{$d = discounted .P .Off}}{{end}}{{if $d}}<span class="was">{{priceMain .P}}</span>{{$d}}<small class="off-sub">-{{.Off}}% · {{priceSub .P}}</small>{{else}}{{with .P}}{{priceMain .}}<small>{{if and $.Off (not $.Entitled)}}<span class="off">-{{$.Off}}%</span> {{end}}{{priceSub .}}</small>{{else}}Pago único<small>{{if and .Off (not .Entitled)}}<span class="off">-{{.Off}}% de descuento</span>{{else}}sin mensualidad{{end}}</small>{{end}}{{end}}{{end}}
 {{define "promo"}}{{with .Promo}}<aside class="promo" aria-label="Oferta">
-  <div class="poster" aria-hidden="true">
-    <p class="poster-num">{{.Badge}}</p>
-    <p class="poster-word">DESCUENTO</p>
-    <p class="poster-band">{{if eq .DaysLeft 1}}¡ÚLTIMO DÍA!{{else if .DaysLeft}}¡QUEDAN {{.DaysLeft}} DÍAS!{{else if .UntilText}}HASTA EL {{upper .UntilText}}{{else}}POR TIEMPO LIMITADO{{end}}</p>
-  </div>
+  <svg class="poster" viewBox="0 0 440 500" aria-hidden="true" focusable="false">
+    <defs>
+      <g id="pw" font-family="Geist, Segoe UI, sans-serif" font-size="118" font-weight="800" letter-spacing="-2">
+        <text x="34" y="96" textLength="396" lengthAdjust="spacingAndGlyphs">PAGA</text>
+        <text x="34" y="196" textLength="396" lengthAdjust="spacingAndGlyphs">{{if .Percent}}{{.Percent}}%{{else}}{{.Badge}}{{end}}</text>
+        <text x="34" y="296" textLength="396" lengthAdjust="spacingAndGlyphs">MENOS</text>
+        <text x="34" y="396" textLength="396" lengthAdjust="spacingAndGlyphs">OFERTA</text>
+        <rect x="34" y="416" width="396" height="58"/>
+      </g>
+    </defs>
+    <g class="pw-shadow">{{range extrude 26}}<use href="#pw" x="-{{.}}" y="{{.}}"/>{{end}}</g>
+    <g class="pw-top" font-family="Geist, Segoe UI, sans-serif" font-size="118" font-weight="800" letter-spacing="-2">
+      <text class="pw-green" x="34" y="96" textLength="396" lengthAdjust="spacingAndGlyphs">PAGA</text>
+      <text class="pw-green" x="34" y="196" textLength="396" lengthAdjust="spacingAndGlyphs">{{if .Percent}}{{.Percent}}%{{else}}{{.Badge}}{{end}}</text>
+      <text class="pw-green" x="34" y="296" textLength="396" lengthAdjust="spacingAndGlyphs">MENOS</text>
+      <text class="pw-cream" x="34" y="396" textLength="396" lengthAdjust="spacingAndGlyphs">OFERTA</text>
+      <rect class="pw-band" x="34" y="416" width="396" height="58"/>
+      <text class="pw-band-t" x="232" y="456" text-anchor="middle">{{if eq .DaysLeft 1}}¡ÚLTIMO DÍA!{{else if .DaysLeft}}¡QUEDAN {{.DaysLeft}} DÍAS!{{else if .UntilText}}HASTA EL {{upper .UntilText}}{{else}}POR TIEMPO LIMITADO{{end}}</text>
+    </g>
+  </svg>
   <p class="sr-only">{{.Badge}} de descuento{{if .UntilText}} hasta el {{.UntilText}}{{end}}.</p>
   <div class="promo-foot">
-    <p class="promo-name">{{.Title}}{{if .UntilText}}<span> · hasta el {{.UntilText}}</span>{{end}}</p>
+    <p class="promo-name">{{.Title}}{{if .UntilText}}<span>Hasta el {{.UntilText}}</span>{{end}}</p>
     <p class="promo-text">{{.Text}}</p>
     <ul class="promo-list">
       <li>{{template "tick"}}Cualquier programa</li>

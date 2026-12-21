@@ -217,6 +217,14 @@ var funcs = template.FuncMap{
 		return strings.ToUpper(string(r[0])) + strings.ToLower(string(r[1]))
 	},
 	"seq":   func(n int) []int { return make([]int, n) },
+	// extrude da los pasos de la sombra del afiche (medio punto cada uno, hasta n).
+	"extrude": func(n int) []float64 {
+		out := make([]float64, 0, 2*n)
+		for k := 1; k <= 2*n; k++ {
+			out = append(out, float64(k)/2)
+		}
+		return out
+	},
 	"lower": strings.ToLower,
 	"upper": strings.ToUpper,
 	// family y edition parten "Camponotus Ferretería" en "Camponotus" y "Ferretería".
