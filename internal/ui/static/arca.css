@@ -540,6 +540,7 @@ main.account { max-width: 1080px; padding-top: 64px; }
 :root[data-theme="oscuro"] .stepper li.done i, :root[data-theme="oscuro"] .why li i { background: #24382b; border-color: #24382b; }
 :root[data-theme="oscuro"] .card, :root[data-theme="oscuro"] .apanel, :root[data-theme="oscuro"] .promo, :root[data-theme="oscuro"] .ed[open] { box-shadow: 0 1px 0 rgba(0,0,0,.2), 0 18px 40px -26px rgba(0,0,0,.7); }
 :root[data-theme="oscuro"] img { opacity: .92; }
+:root[data-theme="oscuro"] .sw { box-shadow: inset 0 0 0 1.5px rgba(255,255,255,.35); }
 @media (prefers-color-scheme: dark) {
   :root[data-theme="sistema"] { --paper: #161412; --surface: #201d1a; --tint: #2a2622; --line: #332f2a; --line2: #4a443d;
     --ink: #f1ebe0; --soft: #cfc7bb; --muted: #9a9286; --ok: #8cc9a1; --bad: #e59484; color-scheme: dark; }
@@ -555,6 +556,7 @@ main.account { max-width: 1080px; padding-top: 64px; }
   :root[data-theme="sistema"] .stepper li.done i, :root[data-theme="sistema"] .why li i { background: #24382b; border-color: #24382b; }
   :root[data-theme="sistema"] .card, :root[data-theme="sistema"] .apanel, :root[data-theme="sistema"] .promo, :root[data-theme="sistema"] .ed[open] { box-shadow: 0 1px 0 rgba(0,0,0,.2), 0 18px 40px -26px rgba(0,0,0,.7); }
   :root[data-theme="sistema"] img { opacity: .92; }
+  :root[data-theme="sistema"] .sw { box-shadow: inset 0 0 0 1.5px rgba(255,255,255,.35); }
 }
 
 /* Ajustes → Apariencia */
