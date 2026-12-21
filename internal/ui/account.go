@@ -1,6 +1,7 @@
 package ui
 
 import (
+	"bytes"
 	"encoding/json"
 	"errors"
 	"net/http"
@@ -123,7 +124,7 @@ func (a Account) Env() []string {
 
 func (s *Server) account() (Account, bool) {
 	var a Account
-	if b, err := os.ReadFile(s.accountPath()); err == nil && json.Unmarshal(b, &a) == nil {
+	if b, err := os.ReadFile(s.accountPath()); err == nil && json.Unmarshal(bytes.TrimPrefix(b, []byte("\xef\xbb\xbf")), &a) == nil {
 		return a, true
 	}
 	if ent, err := s.wallet.Entitlements(s.cfg.PublicKey, s.cfg.Machine, s.cfg.Now()); err == nil && len(ent.Valid) > 0 {

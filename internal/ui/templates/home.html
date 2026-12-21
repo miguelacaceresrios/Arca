@@ -65,60 +65,84 @@
 
 <section class="block advisor-wrap" aria-labelledby="conviene">
   <div class="compare">
-    <div class="c-head"><h2 id="conviene">¿Cuál me conviene?</h2><p class="sub">Responde dos preguntas y te decimos exactamente qué necesitas y cuánto cuesta.</p></div>
-    <div class="advisor">
-      <div class="steps">
-        <div class="step"><div class="sn"><i>1</i>¿Qué necesitas?</div>
-          <div class="opts one">
-            <button class="opt" type="button" data-need="sw"><span class="oi">{{template "bizicon" "app"}}</span><span><b>Un programa para mi negocio</b><small>Ventas, inventario y caja</small></span></button>
-            <button class="opt" type="button" data-need="web"><span class="oi">{{template "bizicon" "globe"}}</span><span><b>Una página web</b><small>Que me encuentren en internet</small></span></button>
-            <button class="opt" type="button" data-need="med"><span class="oi">{{template "bizicon" "tool"}}</span><span><b>Algo especial</b><small>Que no está en la lista</small></span></button>
-          </div>
-        </div>
-        <div class="step locked" id="step2"><div class="sn"><i>2</i><span id="q2">¿Qué tipo de negocio tienes?</span></div>
-          <div class="opts" data-group="sw" data-q="¿Qué tipo de negocio tienes?" hidden>{{range .Other}}{{if and .Paid (not .Entitled)}}<button class="opt" type="button" data-rec="rec-{{.ID}}"><span class="oi">{{template "bizicon" .Icon}}</span><span><b>{{if .Business}}{{.Business}}{{else}}{{.Name}}{{end}}</b></span></button>{{end}}{{end}}</div>
-          <div class="opts one" data-group="web" data-q="¿Qué quieres que hagan tus clientes?" hidden>{{range .Webs}}<button class="opt" type="button" data-rec="rec-web-{{.Name}}"><span class="oi">{{template "bizicon" .Icon}}</span><span><b>{{.Goal}}</b><small>{{.GoalSub}}</small></span></button>{{end}}</div>
-          <div class="opts one" data-group="med" data-q="¿Para qué lo necesitas?" hidden>{{range .Custom}}<button class="opt" type="button" data-rec="rec-med-{{.ID}}"><span class="oi">{{template "bizicon" .Icon}}</span><span><b>{{.Goal}}</b><small>{{.GoalSub}}</small></span></button>{{end}}</div>
+    <div class="c-head"><h2 id="conviene">¿Cuál me conviene?</h2><p class="sub">Dos preguntas y te decimos qué te sirve y cuánto cuesta. Sin enredos.</p></div>
+    <div class="advisor" data-suggest="{{.Suggest}}">
+      <ol class="stepper" aria-label="Pasos">
+        <li data-step="1" class="on"><i>1</i><span>Qué necesitas</span></li>
+        <li data-step="2"><i>2</i><span id="q2-short">Tu negocio</span></li>
+        <li data-step="3"><i>3</i><span>Tu recomendación</span></li>
+      </ol>
+
+      <div class="apanel" data-panel="1">
+        <div class="need-cards">
+          <button class="need" type="button" data-need="sw"><span class="ni">{{template "bizicon" "app"}}</span><b>Un programa para mi negocio</b><small>Ventas, inventario, fiado y caja</small></button>
+          <button class="need" type="button" data-need="web"><span class="ni">{{template "bizicon" "globe"}}</span><b>Una página web</b><small>Que me encuentren en internet</small></button>
+          <button class="need" type="button" data-need="med"><span class="ni">{{template "bizicon" "tool"}}</span><b>Algo especial</b><small>Que no está en la lista</small></button>
         </div>
       </div>
-      <div class="result">
-        <div class="empty" id="rec-empty"><div class="ring">{{template "arrow"}}</div><b>Tu recomendación aparece aquí</b><span>Elige una opción a la izquierda</span></div>
-        {{range .Other}}{{if and .Paid (not .Entitled)}}<div class="rec" id="rec-{{.ID}}" hidden>
-          {{template "kick"}}
-          <h3>{{family .Name}} <span>{{edition .Name}}</span></h3>
-          <div class="pr">{{$d := discounted .Price $.Off}}{{if $d}}<s>{{priceMain .Price}}</s><b>{{$d}}</b><span class="off">-{{$.Off}}%</span>{{else}}{{with .Price}}<b>{{priceMain .}}</b><small>{{priceSub .}}</small>{{else}}<b>Pago único</b><small>sin mensualidad</small>{{end}}{{if $.Off}}<span class="off">-{{$.Off}}%</span>{{end}}{{end}}</div>
-          {{if .Features}}<ul class="why">{{range first 3 .Features}}<li><i>✓</i>{{.}}</li>{{end}}</ul>{{end}}
-          <div class="acts">
-            {{if and $.Contact $.Contact.WhatsApp}}<a class="btn primary arrow" href="{{wa $.Contact.WhatsApp .Name $.Machine}}" target="_blank" rel="noopener">Lo quiero <i>{{template "arrow"}}</i></a>{{else}}<a class="btn primary arrow" href="#adquirir">Lo quiero <i>{{template "arrow"}}</i></a>{{end}}
-            <a class="btn ghost2" href="#programas" data-tabgo="pane-sw" data-open="app-{{.ID}}">Ver detalles</a>
+
+      <div class="apanel" data-panel="2" hidden>
+        <div class="ap-head"><button class="back" type="button" data-go="1">{{template "back"}} Volver</button><h3 id="q2">¿Qué tipo de negocio tienes?</h3></div>
+        <div class="opts" data-group="sw" data-q="¿Qué tipo de negocio tienes?" data-short="Tu negocio" hidden>{{range .Advice}}<button class="opt" type="button" data-rec="rec-{{.ID}}"><span class="oi">{{template "bizicon" .Icon}}</span><span><b>{{if .Business}}{{.Business}}{{else}}{{.Name}}{{end}}</b><small>{{if .Entitled}}Ya lo tienes{{else}}{{.Name}}{{end}}</small></span></button>{{end}}</div>
+        <div class="opts" data-group="web" data-q="¿Qué quieres que hagan tus clientes?" data-short="Tu página" hidden>{{range .Webs}}<button class="opt" type="button" data-rec="rec-web-{{.Name}}"><span class="oi">{{template "bizicon" .Icon}}</span><span><b>{{.Goal}}</b><small>{{.GoalSub}}</small></span></button>{{end}}</div>
+        <div class="opts" data-group="med" data-q="¿Para qué lo necesitas?" data-short="Tu idea" hidden>{{range .Custom}}<button class="opt" type="button" data-rec="rec-med-{{.ID}}"><span class="oi">{{template "bizicon" .Icon}}</span><span><b>{{.Goal}}</b><small>{{.GoalSub}}</small></span></button>{{end}}
+          {{if and .Contact .Contact.WhatsApp}}<a class="opt" href="{{waMsg .Contact.WhatsApp "Hola, necesito algo que no está en la lista: "}}" target="_blank" rel="noopener"><span class="oi">{{template "bizicon" "list"}}</span><span><b>Otra cosa</b><small>Cuéntanos por WhatsApp</small></span></a>{{end}}</div>
+      </div>
+
+      <div class="apanel" data-panel="3" hidden>
+        <div class="ap-head"><button class="back" type="button" data-go="2">{{template "back"}} Volver</button><button class="restart" type="button" data-go="1">Empezar de nuevo</button></div>
+        {{range .Advice}}<div class="rec" id="rec-{{.ID}}" hidden>
+          <div class="rec-top">
+            <span class="rec-ico" aria-hidden="true">{{sigla .Name}}</span>
+            <div>
+              {{if .Entitled}}<div class="kick">{{template "check"}}Ya lo tienes</div>{{else}}<div class="kick sug">{{template "check"}}Para tu negocio te recomendamos</div><div class="kick gen">{{template "check"}}Te recomendamos</div>{{end}}
+              <h3>{{family .Name}} <span>{{edition .Name}}</span></h3>
+              {{with .Animal}}<p class="animal">Lleva el nombre de un animal trabajador: {{lower .}}.</p>{{end}}
+            </div>
           </div>
-          <p class="trust">Te respondemos por WhatsApp. Sin compromiso.</p>
-        </div>{{end}}{{end}}
+          <div class="rec-body">
+            {{if .Features}}<ul class="why">{{range first 3 .Features}}<li><i>✓</i>{{.}}</li>{{end}}</ul>{{end}}
+            <div class="rec-buy">
+              {{if .Entitled}}
+                <div class="pr"><b>Activo</b><small>{{if .ExpiresOn}}hasta el {{.ExpiresOn}}{{else}}no vence{{end}}</small></div>
+                {{if .Installed}}<form method="post" action="/abrir/{{.ID}}"><input type="hidden" name="t" value="{{$.Token}}"><button class="btn primary arrow">Abrir {{family .Name}} <i>{{template "arrow"}}</i></button></form>
+                {{else}}<form method="post" action="/instalar/{{.ID}}"><input type="hidden" name="t" value="{{$.Token}}"><button class="btn primary arrow">Instalar ahora <i>{{template "arrow"}}</i></button></form>{{end}}
+              {{else}}
+                <div class="pr">{{$d := discounted .Price $.Off}}{{if $d}}<s>{{priceMain .Price}}</s><b>{{$d}}</b><span class="off">-{{$.Off}}%</span>{{else}}{{with .Price}}<b>{{priceMain .}}</b><small>{{priceSub .}}</small>{{else}}<b>Pago único</b><small>sin mensualidad</small>{{end}}{{if $.Off}}<span class="off">-{{$.Off}}%</span>{{end}}{{end}}</div>
+                {{if and $.Contact $.Contact.WhatsApp}}<a class="btn primary arrow" href="{{wa $.Contact.WhatsApp .Name $.Machine}}" target="_blank" rel="noopener">Lo quiero <i>{{template "arrow"}}</i></a>{{else}}<a class="btn primary arrow" href="#adquirir">Lo quiero <i>{{template "arrow"}}</i></a>{{end}}
+                <p class="trust">Te respondemos por WhatsApp. Sin compromiso.</p>
+              {{end}}
+              <a class="more" href="#programas" data-tabgo="pane-sw" data-open="app-{{.ID}}">Ver todo lo que hace</a>
+            </div>
+          </div>
+        </div>{{end}}
         {{range .Webs}}<div class="rec" id="rec-web-{{.Name}}" hidden>
-          {{template "kick"}}
-          <h3>Web <span>{{.Name}}</span></h3>
-          <div class="pr"><b>{{.Price}}</b><small>lista en {{.Days}}</small></div>
-          <ul class="why">{{range .Why}}<li><i>✓</i>{{.}}</li>{{end}}</ul>
-          <div class="acts">
-            {{if and $.Contact $.Contact.WhatsApp}}<a class="btn primary arrow" href="{{waMsg $.Contact.WhatsApp (print "Hola, quiero una página web, el paquete " .Name ".")}}" target="_blank" rel="noopener">Lo quiero <i>{{template "arrow"}}</i></a>{{else}}<a class="btn primary arrow" href="#adquirir">Lo quiero <i>{{template "arrow"}}</i></a>{{end}}
-            <a class="btn ghost2" href="#programas" data-tabgo="pane-web">Ver detalles</a>
+          <div class="rec-top"><span class="rec-ico" aria-hidden="true">{{template "bizicon" "globe"}}</span><div><div class="kick">{{template "check"}}Te recomendamos</div><h3>Web <span>{{.Name}}</span></h3></div></div>
+          <div class="rec-body">
+            <ul class="why">{{range .Why}}<li><i>✓</i>{{.}}</li>{{end}}</ul>
+            <div class="rec-buy">
+              <div class="pr"><b>{{.Price}}</b><small>lista en {{.Days}}</small></div>
+              {{if and $.Contact $.Contact.WhatsApp}}<a class="btn primary arrow" href="{{waMsg $.Contact.WhatsApp (print "Hola, quiero una página web, el paquete " .Name ".")}}" target="_blank" rel="noopener">Lo quiero <i>{{template "arrow"}}</i></a>{{else}}<a class="btn primary arrow" href="#adquirir">Lo quiero <i>{{template "arrow"}}</i></a>{{end}}
+              <p class="trust">Te respondemos por WhatsApp. Sin compromiso.</p>
+              <a class="more" href="#programas" data-tabgo="pane-web">Ver todo lo que incluye</a>
+            </div>
           </div>
-          <p class="trust">Te respondemos por WhatsApp. Sin compromiso.</p>
         </div>{{end}}
         {{range .Custom}}<div class="rec" id="rec-med-{{.ID}}" hidden>
-          {{template "kick"}}
-          <h3>{{.Family}} <span>{{.Kind}}</span></h3>
-          <div class="pr"><b>{{.Price}}</b><small>{{.Per}}</small></div>
-          <ul class="why">{{range .Why}}<li><i>✓</i>{{.}}</li>{{end}}</ul>
-          <div class="acts">
-            {{if and $.Contact $.Contact.WhatsApp}}<a class="btn primary arrow" href="{{waMsg $.Contact.WhatsApp (print "Hola, me interesa un " .Family " " .Kind ". ¿Hablamos?")}}" target="_blank" rel="noopener">Lo quiero <i>{{template "arrow"}}</i></a>{{else}}<a class="btn primary arrow" href="#adquirir">Lo quiero <i>{{template "arrow"}}</i></a>{{end}}
-            <a class="btn ghost2" href="#programas" data-tabgo="pane-med" data-open="med-{{.ID}}">Ver detalles</a>
+          <div class="rec-top"><span class="rec-ico" aria-hidden="true">{{template "bizicon" .Icon}}</span><div><div class="kick">{{template "check"}}Te recomendamos</div><h3>{{.Family}} <span>{{.Kind}}</span></h3></div></div>
+          <div class="rec-body">
+            <ul class="why">{{range .Why}}<li><i>✓</i>{{.}}</li>{{end}}</ul>
+            <div class="rec-buy">
+              <div class="pr"><b>{{.Price}}</b><small>{{.Per}}</small></div>
+              {{if and $.Contact $.Contact.WhatsApp}}<a class="btn primary arrow" href="{{waMsg $.Contact.WhatsApp (print "Hola, me interesa un " .Family " " .Kind ". ¿Hablamos?")}}" target="_blank" rel="noopener">Lo quiero <i>{{template "arrow"}}</i></a>{{else}}<a class="btn primary arrow" href="#adquirir">Lo quiero <i>{{template "arrow"}}</i></a>{{end}}
+              <p class="trust">Te respondemos por WhatsApp. Sin compromiso.</p>
+              <a class="more" href="#programas" data-tabgo="pane-med" data-open="med-{{.ID}}">Ver todo lo que incluye</a>
+            </div>
           </div>
-          <p class="trust">Te respondemos por WhatsApp. Sin compromiso.</p>
         </div>{{end}}
       </div>
     </div>
-    <details class="full"><summary>Ver la comparación completa <span class="toggle-sm" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg></span></summary>
+    <details class="full"><summary>Ver la comparación completa <svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></summary>
       <div class="cgrid">
         <div class="col" data-col="sw"><div class="ch"><b>Programas</b><em>Lo pagas una vez</em></div>{{range .Compare}}<div class="cell"><small>{{.K}}</small><div>{{index .V 0}}</div></div>{{end}}</div>
         <div class="col" data-col="web"><div class="ch"><b>Páginas web</b><em>Precio fijo</em></div>{{range .Compare}}<div class="cell"><small>{{.K}}</small><div>{{index .V 1}}</div></div>{{end}}</div>
@@ -207,6 +231,8 @@
   {{if and $.Contact $.Contact.WhatsApp}}<a class="btn primary arrow promo-btn" href="{{waMsg $.Contact.WhatsApp .Message}}" target="_blank" rel="noopener">{{.Button}} <i>{{template "arrow"}}</i></a>{{else}}<a class="btn primary arrow promo-btn" href="#adquirir">{{.Button}} <i>{{template "arrow"}}</i></a>{{end}}
 </aside>{{end}}{{end}}
 {{define "tick"}}<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>{{end}}
+{{define "check"}}<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>{{end}}
+{{define "back"}}<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5M11 6l-6 6 6 6"/></svg>{{end}}
 {{define "kick"}}<div class="kick"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>Te recomendamos</div>{{end}}
 {{define "arrow"}}<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg>{{end}}
 

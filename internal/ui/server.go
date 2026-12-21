@@ -524,6 +524,50 @@ type card struct {
 	LastOpened                           string
 }
 
+// adviceApps son los programas de pago que ofrece «¿Cuál me conviene?»: los del catálogo, tenga
+// o no el cliente su licencia (si ya lo tiene, la recomendación lo dice y ofrece abrirlo).
+func adviceApps(mine, other []card) []card {
+	var out []card
+	for _, c := range append(append([]card{}, mine...), other...) {
+		if c.Paid && c.Available {
+			out = append(out, c)
+		}
+	}
+	sortCards(out)
+	return out
+}
+
+// businessWords reconoce el tipo de negocio por su nombre («Ferretería La Luz» → ferretería).
+var businessWords = map[string][]string{
+	"ferreteria":  {"ferret", "depósito", "deposito", "materiales", "construc", "eléctric", "electric", "pintur"},
+	"drogueria":   {"drog", "farma", "botica"},
+	"boutique":    {"boutique", "ropa", "moda", "calzado", "almacén", "almacen", "tienda de ropa"},
+	"compraventa": {"compraventa", "compra venta", "prender", "empeño", "joyer"},
+}
+
+// suggestApp elige la recomendación con la que abre el asistente, para no preguntarle al cliente
+// lo que ya sabemos: primero un programa que ya tenga instalado; si no, el que encaje con el nombre
+// de su negocio en «Mi cuenta». Vacío = el asistente empieza por la primera pregunta.
+func suggestApp(apps []card, business string) string {
+	for _, c := range apps {
+		if c.Installed && c.Entitled {
+			return "rec-" + c.ID
+		}
+	}
+	b := strings.ToLower(business)
+	if b == "" {
+		return ""
+	}
+	for _, c := range apps {
+		for _, w := range businessWords[c.Icon] {
+			if strings.Contains(b, w) {
+				return "rec-" + c.ID
+			}
+		}
+	}
+	return ""
+}
+
 // iconFor elige el dibujo de la app: el que diga el catálogo o, si no dice, el del final de su
 // identificador (atta-ferreteria → ferreteria).
 func iconFor(a catalog.App) string {
@@ -731,6 +775,10 @@ func (s *Server) home(w http.ResponseWriter, r *http.Request) {
 		customer = ent.Valid[0].Customer
 	}
 	data["Greeting"] = s.greeting(customer)
+	advice := adviceApps(mine, other)
+	data["Advice"] = advice
+	acc, _ := s.account()
+	data["Suggest"] = suggestApp(advice, acc.Business)
 	busy := s.scanning || s.scannedAt.IsZero()
 	for _, j := range s.jobs {
 		busy = busy || !j.finished()

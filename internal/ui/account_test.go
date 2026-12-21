@@ -72,3 +72,20 @@ func TestMainApp(t *testing.T) {
 		t.Fatalf("sin programas de pago usa el gratis, eligió %q", a.ID)
 	}
 }
+
+func TestSuggestApp(t *testing.T) {
+	apps := []card{{ID: "atta-ferreteria", Icon: "ferreteria", Paid: true}, {ID: "atta-drogueria", Icon: "drogueria", Paid: true}}
+	if got := suggestApp(apps, ""); got != "" {
+		t.Fatalf("sin datos no sugiere nada, sugirió %q", got)
+	}
+	if got := suggestApp(apps, "Droguería San Rafael"); got != "rec-atta-drogueria" {
+		t.Fatalf("por el nombre del negocio: %q", got)
+	}
+	if got := suggestApp(apps, "Panadería Lupita"); got != "" {
+		t.Fatalf("un negocio que no encaja no sugiere: %q", got)
+	}
+	apps[0].Installed, apps[0].Entitled = true, true
+	if got := suggestApp(apps, "Droguería San Rafael"); got != "rec-atta-ferreteria" {
+		t.Fatalf("manda el programa que ya tiene: %q", got)
+	}
+}

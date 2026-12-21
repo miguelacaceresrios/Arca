@@ -65,35 +65,63 @@
     });
   });
 
-  // ¿Cuál me conviene?: paso 1 elige qué necesitas, paso 2 muestra sus opciones.
+  // ¿Cuál me conviene?: tres pasos en un solo panel. Si ya sabemos el negocio del cliente (un
+  // programa instalado o el nombre en Mi cuenta), abre directo en su recomendación.
+  var advisor = document.querySelector(".advisor");
+  function go(n) {
+    if (!advisor) return;
+    advisor.querySelectorAll(".apanel").forEach(function (p) { p.hidden = p.getAttribute("data-panel") !== String(n); });
+    advisor.querySelectorAll(".stepper li").forEach(function (li) {
+      var k = parseInt(li.getAttribute("data-step"), 10);
+      li.classList.toggle("on", k === n);
+      li.classList.toggle("done", k < n);
+    });
+    if (n === 1) advisor.classList.remove("suggested");
+  }
   function showRec(id) {
     document.querySelectorAll(".rec").forEach(function (r) { r.hidden = r.id !== id; });
-    var empty = document.getElementById("rec-empty");
-    if (empty) empty.hidden = !!id;
   }
-  var needs = document.querySelectorAll(".opt[data-need]");
-  needs.forEach(function (b) {
+  function pickNeed(need) {
+    document.querySelectorAll(".need").forEach(function (o) { o.classList.toggle("on", o.getAttribute("data-need") === need); });
+    document.querySelectorAll(".opts[data-group]").forEach(function (g) {
+      var on = g.getAttribute("data-group") === need;
+      g.hidden = !on;
+      if (on) {
+        document.getElementById("q2").textContent = g.getAttribute("data-q");
+        document.getElementById("q2-short").textContent = g.getAttribute("data-short");
+      }
+    });
+    document.querySelectorAll(".col[data-col]").forEach(function (c) { c.classList.toggle("on", c.getAttribute("data-col") === need); });
+  }
+  document.querySelectorAll(".need[data-need]").forEach(function (b) {
     b.addEventListener("click", function () {
-      var need = b.getAttribute("data-need");
-      needs.forEach(function (o) { o.classList.toggle("on", o === b); });
-      var step2 = document.getElementById("step2");
-      if (step2) step2.classList.remove("locked");
-      document.querySelectorAll(".opts[data-group]").forEach(function (g) {
-        var on = g.getAttribute("data-group") === need;
-        g.hidden = !on;
-        if (on) document.getElementById("q2").textContent = g.getAttribute("data-q");
-      });
+      pickNeed(b.getAttribute("data-need"));
       document.querySelectorAll(".opt[data-rec]").forEach(function (o) { o.classList.remove("on"); });
-      document.querySelectorAll(".col[data-col]").forEach(function (c) { c.classList.toggle("on", c.getAttribute("data-col") === need); });
-      showRec("");
+      go(2);
     });
   });
   document.querySelectorAll(".opt[data-rec]").forEach(function (b) {
     b.addEventListener("click", function () {
       b.parentNode.querySelectorAll(".opt").forEach(function (o) { o.classList.toggle("on", o === b); });
+      advisor.classList.remove("suggested");
       showRec(b.getAttribute("data-rec"));
+      go(3);
     });
   });
+  document.querySelectorAll(".advisor [data-go]").forEach(function (b) {
+    b.addEventListener("click", function () { go(parseInt(b.getAttribute("data-go"), 10)); });
+  });
+  if (advisor) {
+    var sug = advisor.getAttribute("data-suggest");
+    var opt = sug && advisor.querySelector('.opt[data-rec="' + sug + '"]');
+    if (opt) {
+      pickNeed("sw");
+      opt.classList.add("on");
+      advisor.classList.add("suggested");
+      showRec(sug);
+      go(3);
+    }
+  }
   // "Ver detalles": cambia a la pestaña y abre la fila.
   document.querySelectorAll("[data-tabgo]").forEach(function (a) {
     a.addEventListener("click", function () {
