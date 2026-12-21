@@ -9,7 +9,14 @@
 
 <div class="acc-layout">
   <aside class="acc-card" aria-label="Resumen de tu negocio">
-    <div class="acc-avatar" aria-hidden="true">{{.Acc.Initials}}</div>
+    <div class="acc-avatar{{if .Photo}} has-photo{{end}}" aria-hidden="true">{{if .Photo}}<img src="{{.Photo}}" alt="">{{else}}{{.Acc.Initials}}{{end}}</div>
+    <div class="acc-photo">
+      <form method="post" action="/cuenta/foto" enctype="multipart/form-data">
+        <input type="hidden" name="t" value="{{.Token}}">
+        <label class="btn sm">{{if .Photo}}Cambiar foto{{else}}Poner una foto{{end}}<input class="sr-only" type="file" name="foto" accept="image/jpeg,image/png" data-autosubmit></label>
+      </form>
+      {{if .Photo}}<form method="post" action="/cuenta/foto"><input type="hidden" name="t" value="{{.Token}}"><input type="hidden" name="quitar" value="1"><button class="btn sm ghost">Quitar</button></form>{{end}}
+    </div>
     <h2>{{with .Acc.Business}}{{.}}{{else}}Tu negocio{{end}}</h2>
     <p class="acc-sub">{{if .Acc.City}}{{.Acc.City}}{{end}}{{if and .Acc.City .Acc.NIT}} · {{end}}{{with .Acc.NIT}}NIT {{.}}{{end}}{{if not (or .Acc.City .Acc.NIT)}}Completa tus datos para verlos aquí{{end}}</p>
     <div class="acc-stats">

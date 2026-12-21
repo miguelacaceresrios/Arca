@@ -36,10 +36,11 @@ b { font-weight: 600; }
   border-bottom: 2px solid transparent; margin-bottom: -1px; transition: color .2s, border-color .2s; }
 .top nav a:hover { color: var(--ink); }
 .top nav a.on { color: var(--ink); border-bottom-color: var(--ink); }
-.top nav a.avatar { align-self: center; justify-content: center; width: 36px; height: 36px; border: 1.5px solid var(--ink); border-radius: 50%;
+.top nav a.avatar { align-self: center; justify-content: center; width: 36px; height: 36px; border: 1px solid var(--ink); border-radius: 50%;
   background: var(--tint); color: var(--soft); overflow: hidden; transition: background .15s, color .15s; }
 .top nav a.avatar svg { width: 32px; height: 32px; margin-top: 9px; flex: none; fill: currentColor; }
-.nav-r a.avatar { margin-left: -12px; }
+.top nav a.avatar img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.top nav a.avatar.has-photo { background: var(--surface); }
 .top nav a.avatar:hover, .top nav a.avatar.on { background: var(--line2); color: var(--ink); }
 .brand { text-decoration: none; font-size: 20px; font-weight: 800; letter-spacing: .38em; text-transform: uppercase; color: var(--ink); padding-left: .34em; }
 .dev { background: #efe6cf; color: #5d4a1a; padding: 8px var(--gutter); font-size: 13.5px; text-align: center; }
@@ -483,7 +484,13 @@ main.account { max-width: 1080px; padding-top: 64px; }
 .acc-card { position: sticky; top: 24px; background: var(--surface); border: 1px solid var(--line); border-radius: 20px; padding: 30px 26px 24px;
   text-align: center; display: flex; flex-direction: column; align-items: center; gap: 6px; box-shadow: 0 24px 50px -36px rgba(40,30,10,.35); }
 .acc-avatar { width: 84px; height: 84px; border-radius: 50%; background: var(--ink); color: var(--paper); display: grid; place-items: center;
-  font-size: 30px; font-weight: 700; letter-spacing: -.02em; margin-bottom: 10px; }
+  font-size: 30px; font-weight: 700; letter-spacing: -.02em; margin-bottom: 10px; overflow: hidden; }
+.acc-avatar.has-photo { background: var(--surface); border: 1px solid var(--ink); }
+.acc-avatar img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.acc-photo { display: flex; gap: 6px; justify-content: center; margin: -2px 0 12px; }
+.acc-photo form { margin: 0; }
+.acc-photo label.btn { cursor: pointer; }
+.acc-photo label.btn:focus-within { outline: 2px solid var(--ink); outline-offset: 2px; }
 .acc-card h2 { margin: 0; font-size: 21px; line-height: 1.25; }
 .acc-sub { margin: 0; font-size: 14px; color: var(--muted); }
 .acc-stats { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; width: 100%; margin: 16px 0 4px; }

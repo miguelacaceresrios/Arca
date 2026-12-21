@@ -317,6 +317,8 @@ func (s *Server) routes() {
 	s.mux.HandleFunc("GET /ajustes", s.settingsPage)
 	s.mux.HandleFunc("GET /cuenta", s.accountPage)
 	s.mux.HandleFunc("POST /cuenta", s.accountSave)
+	s.mux.HandleFunc("POST /cuenta/foto", s.photoSave)
+	s.mux.HandleFunc("GET /cuenta/foto", s.photoGet)
 	s.mux.HandleFunc("GET /terminos", s.termsPage)
 	s.mux.HandleFunc("POST /codigos", s.codesAdd)
 	s.mux.HandleFunc("POST /buscar", s.rescan)
@@ -353,7 +355,11 @@ func (s *Server) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 			http.Error(w, "petición de otro sitio", http.StatusForbidden)
 			return
 		}
-		r.Body = http.MaxBytesReader(w, r.Body, 64<<10)
+		limit := int64(64 << 10)
+		if r.URL.Path == "/cuenta/foto" {
+			limit = photoMaxBytes + 64<<10 // la foto de perfil
+		}
+		r.Body = http.MaxBytesReader(w, r.Body, limit)
 		if subtle.ConstantTimeCompare([]byte(r.FormValue("t")), []byte(s.token)) != 1 {
 			http.Error(w, "la página venció; vuelve a abrir Arca", http.StatusForbidden)
 			return
@@ -400,6 +406,7 @@ func (s *Server) render(w http.ResponseWriter, name string, data map[string]any)
 	data["Flash"] = s.takeFlash()
 	data["DevKey"] = s.cfg.DevKey
 	data["Theme"] = s.theme()
+	data["Photo"] = s.photoURL()
 	data["Themes"] = themes
 	if data["Page"] == nil {
 		data["Page"] = "apps"

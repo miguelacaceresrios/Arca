@@ -65,6 +65,11 @@
     });
   });
 
+  // Foto de perfil: se sube apenas la eligen.
+  document.querySelectorAll("input[data-autosubmit]").forEach(function (i) {
+    i.addEventListener("change", function () { if (i.files && i.files.length) i.form.submit(); });
+  });
+
   // ¿Cuál me conviene?: tres pasos en un solo panel. Si ya sabemos el negocio del cliente (un
   // programa instalado o el nombre en Mi cuenta), abre directo en su recomendación.
   var advisor = document.querySelector(".advisor");
