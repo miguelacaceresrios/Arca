@@ -7,6 +7,7 @@ import (
 	"image/draw"
 	"image/jpeg"
 	_ "image/png" // para leer fotos .png
+	"io"
 	"net/http"
 	"os"
 	"path/filepath"
@@ -59,14 +60,20 @@ func (s *Server) photoSave(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	defer f.Close()
-	img, _, err := image.Decode(f)
+	data, err := io.ReadAll(io.LimitReader(f, photoMaxBytes+1))
+	if err != nil || len(data) > photoMaxBytes {
+		s.setFlash("error", "Elige una foto (JPG o PNG) de hasta 8 MB.")
+		back(w, r, "/cuenta")
+		return
+	}
+	img, _, err := image.Decode(bytes.NewReader(data))
 	if err != nil {
 		s.setFlash("error", "Esa foto no se pudo leer. Prueba con una JPG o PNG.")
 		back(w, r, "/cuenta")
 		return
 	}
 	var buf bytes.Buffer
-	if err := jpeg.Encode(&buf, squareThumb(img, photoSize), &jpeg.Options{Quality: 88}); err != nil {
+	if err := jpeg.Encode(&buf, orient(squareThumb(img, photoSize), jpegOrientation(data)), &jpeg.Options{Quality: 88}); err != nil {
 		s.setFlash("error", "No se pudo guardar la foto: "+friendly(err))
 		back(w, r, "/cuenta")
 		return
@@ -117,4 +124,97 @@ func squareThumb(src image.Image, size int) image.Image {
 		}
 	}
 	return out
+}
+
+// jpegOrientation lee la etiqueta de orientación EXIF (1..8) que ponen los celulares.
+// Devuelve 1 (derecha) si no hay o no se entiende.
+func jpegOrientation(b []byte) int {
+	if len(b) < 4 || b[0] != 0xFF || b[1] != 0xD8 {
+		return 1
+	}
+	for i := 2; i+4 <= len(b); {
+		if b[i] != 0xFF {
+			return 1
+		}
+		m := b[i+1]
+		if m == 0xDA || m == 0xD9 {
+			return 1
+		}
+		n := int(b[i+2])<<8 | int(b[i+3])
+		if n < 2 || i+2+n > len(b) {
+			return 1
+		}
+		seg := b[i+4 : i+2+n]
+		if m == 0xE1 && len(seg) > 14 && string(seg[:6]) == "Exif\x00\x00" {
+			return tiffOrientation(seg[6:])
+		}
+		i += 2 + n
+	}
+	return 1
+}
+
+func tiffOrientation(t []byte) int {
+	var u16 func([]byte) int
+	var u32 func([]byte) int
+	switch string(t[:2]) {
+	case "II":
+		u16 = func(b []byte) int { return int(b[0]) | int(b[1])<<8 }
+		u32 = func(b []byte) int { return u16(b) | u16(b[2:])<<16 }
+	case "MM":
+		u16 = func(b []byte) int { return int(b[0])<<8 | int(b[1]) }
+		u32 = func(b []byte) int { return u16(b)<<16 | u16(b[2:]) }
+	default:
+		return 1
+	}
+	off := u32(t[4:])
+	if off < 8 || off+2 > len(t) {
+		return 1
+	}
+	count := u16(t[off:])
+	for k := 0; k < count; k++ {
+		e := off + 2 + 12*k
+		if e+12 > len(t) {
+			return 1
+		}
+		if u16(t[e:]) == 0x0112 {
+			if v := u16(t[e+8:]); v >= 1 && v <= 8 {
+				return v
+			}
+			return 1
+		}
+	}
+	return 1
+}
+
+// orient endereza una imagen cuadrada según la orientación EXIF.
+func orient(src image.Image, o int) image.Image {
+	if o <= 1 || o > 8 {
+		return src
+	}
+	b := src.Bounds()
+	n := b.Dx()
+	dst := image.NewRGBA(image.Rect(0, 0, n, n))
+	for y := 0; y < n; y++ {
+		for x := 0; x < n; x++ {
+			var sx, sy int
+			switch o {
+			case 2:
+				sx, sy = n-1-x, y
+			case 3:
+				sx, sy = n-1-x, n-1-y
+			case 4:
+				sx, sy = x, n-1-y
+			case 5:
+				sx, sy = y, x
+			case 6:
+				sx, sy = y, n-1-x
+			case 7:
+				sx, sy = n-1-y, n-1-x
+			case 8:
+				sx, sy = n-1-y, x
+			}
+			dst.Set(x, y, src.At(b.Min.X+sx, b.Min.Y+sy))
+		}
+	}
+	return dst
 }
