@@ -2,7 +2,7 @@
 <main class="narrow">
 {{template "flash" .}}
 {{$j := .Job}}
-<h1>{{if $j.Finished}}No se pudo instalar {{$j.Name}}{{else}}Instalando {{$j.Name}} {{$j.Version}}{{end}}</h1>
+<h1>{{if $j.Finished}}No se pudo instalar {{shown $j.Name}}{{else}}Instalando {{shown $j.Name}} {{$j.Version}}{{end}}</h1>
 <p class="muted">Desde: {{$j.Source}}</p>
 {{if $j.Finished}}
   <p class="error">{{$j.Err}}</p>

@@ -16,12 +16,12 @@
   <nav class="nav-l">
     <a href="/" {{if eq .Page "apps"}}class="on" aria-current="page"{{end}}>Programas</a>
     <a href="/codigos" {{if eq .Page "codigos"}}class="on" aria-current="page"{{end}}>Códigos</a>
-    <a href="/ajustes" {{if eq .Page "ajustes"}}class="on" aria-current="page"{{end}}>Ajustes</a>
   </nav>
   <a class="brand" href="/" aria-label="Arca, inicio">Arca</a>
   <nav class="nav-r">
+    <a href="/ajustes" {{if eq .Page "ajustes"}}class="on" aria-current="page"{{end}}>Ajustes</a>
     <a class="avatar{{if eq .Page "cuenta"}} on{{end}}{{if .Photo}} has-photo{{end}}" href="/cuenta" aria-label="Mi cuenta" title="Mi cuenta" {{if eq .Page "cuenta"}}aria-current="page"{{end}}>
-      {{if .Photo}}<img src="{{.Photo}}" alt="">{{else}}<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8.6" r="4.4"/><path d="M3.8 20.6c0-4.3 3.7-7.2 8.2-7.2s8.2 2.9 8.2 7.2c0 .5-.4.9-.9.9H4.7c-.5 0-.9-.4-.9-.9z"/></svg>{{end}}
+      {{if .Photo}}<img src="{{.Photo}}" alt="">{{else}}<svg viewBox="0 0 36 36" aria-hidden="true"><circle cx="18" cy="14" r="6.2"/><path d="M6.5 33.5c1.2-6.6 5.9-10.6 11.5-10.6s10.3 4 11.5 10.6z"/></svg>{{end}}
     </a>
   </nav>
 </header>

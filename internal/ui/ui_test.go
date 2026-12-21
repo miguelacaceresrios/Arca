@@ -170,7 +170,7 @@ func TestFullFlowFromUSB(t *testing.T) {
 	if v := e.waitJob("atta-ferreteria"); v.Err != "" {
 		t.Fatal(v.Err)
 	}
-	must(t, e.post("/abrir/atta-ferreteria", nil), "Abriendo Atta Ferretería", "¿Qué abrimos", "abierto hoy")
+	must(t, e.post("/abrir/atta-ferreteria", nil), "Abriendo Ferretería…", "¿Qué abrimos", "abierto hoy")
 	cmd := e.launched[len(e.launched)-1]
 	args := strings.Join(cmd.Args[1:], " ")
 	must(t, args, "-edicion ferreteria", "-licencias "+e.srv.WalletPath(), filepath.Join("datos", "atta-ferreteria"))

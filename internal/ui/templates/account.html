@@ -55,7 +55,7 @@
       {{if .Apps}}
       <ul class="acc-apps">{{range .Apps}}<li>
         <span class="acc-ico" aria-hidden="true">{{sigla .Name}}</span>
-        <div><b>{{.Name}}</b><small>Versión {{.Version}} · instalado el {{.Installed}}</small></div>
+        <div><b>{{shown .Name}}</b><small>{{if edition .Name}}Programa {{family .Name}} · {{end}}Versión {{.Version}} · instalado el {{.Installed}}</small></div>
         <em class="{{if .OK}}acc-ok{{else}}acc-bad{{end}}">{{.Status}}</em>
       </li>{{end}}</ul>
       {{else}}<div class="acc-empty"><p>Todavía no tienes programas. Escoge el de tu negocio y empieza hoy.</p><a class="btn" href="/">Ver programas</a></div>{{end}}

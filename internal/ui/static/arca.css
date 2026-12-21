@@ -36,14 +36,13 @@ b { font-weight: 600; }
   border-bottom: 2px solid transparent; margin-bottom: -1px; transition: color .2s, border-color .2s; }
 .top nav a:hover { color: var(--ink); }
 .top nav a.on { color: var(--ink); border-bottom-color: var(--ink); }
-.top nav a.avatar { align-self: center; justify-content: center; width: 36px; height: 36px; border: 0; border-radius: 50%; box-shadow: 0 0 0 1px var(--ink); isolation: isolate;
-  background: var(--tint); color: var(--soft); overflow: hidden; transition: background .15s, color .15s; }
-.top nav a.avatar svg { width: 32px; height: 32px; margin-top: 9px; flex: none; fill: currentColor; }
+.nav-r { align-items: center; }
+.top nav a.avatar { align-self: center; justify-content: center; width: 34px; height: 34px; border: 0; margin: 0; border-radius: 50%; overflow: hidden;
+  background: var(--ink); color: var(--tint); isolation: isolate; transition: box-shadow .2s, transform .2s; }
+.top nav a.avatar svg { width: 34px; height: 34px; flex: none; fill: currentColor; }
 .top nav a.avatar img { width: 100%; height: 100%; object-fit: cover; display: block; border-radius: 50%; }
-.top nav a.avatar { transition: box-shadow .2s, transform .2s; }
-.top nav a.avatar:hover { box-shadow: 0 0 0 1px var(--ink), 0 0 0 4px var(--tint); transform: translateY(-1px); }
-.top nav a.avatar.has-photo { background: var(--surface); }
-.top nav a.avatar:hover, .top nav a.avatar.on { background: var(--line2); color: var(--ink); }
+.top nav a.avatar:hover, .top nav a.avatar.on { color: var(--tint); box-shadow: 0 0 0 3px var(--paper), 0 0 0 5px var(--line2); transform: translateY(-1px); }
+  background: var(--tint); color: var(--soft); overflow: hidden; transition: background .15s, color .15s; }
 .brand { text-decoration: none; font-size: 20px; font-weight: 800; letter-spacing: .38em; text-transform: uppercase; color: var(--ink); padding-left: .34em; }
 .dev { background: #efe6cf; color: #5d4a1a; padding: 8px var(--gutter); font-size: 13.5px; text-align: center; }
 

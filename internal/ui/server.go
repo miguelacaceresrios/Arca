@@ -230,6 +230,7 @@ var funcs = template.FuncMap{
 	// family y edition parten "Camponotus Ferretería" en "Camponotus" y "Ferretería".
 	"family":  func(name string) string { f, _, _ := strings.Cut(name, " "); return f },
 	"edition": func(name string) string { _, e, _ := strings.Cut(name, " "); return e },
+	"shown":   displayName,
 	// priceMain y priceSub parten "$1.500.000 · pago único" en el valor y la aclaración.
 	"priceMain": func(p string) string { m, _, _ := strings.Cut(p, "·"); return strings.TrimSpace(m) },
 	"priceSub":  func(p string) string { _, s, _ := strings.Cut(p, "·"); return strings.TrimSpace(s) },
@@ -585,6 +586,15 @@ func suggestApp(apps []card, business string) string {
 		}
 	}
 	return ""
+}
+
+// displayName es como lo ve el cliente: solo el negocio («Camponotus Ferretería» → «Ferretería»).
+// El nombre del programa (Camponotus) queda para la info interna y para hablar con soporte.
+func displayName(name string) string {
+	if _, e, ok := strings.Cut(name, " "); ok && strings.TrimSpace(e) != "" {
+		return strings.TrimSpace(e)
+	}
+	return name
 }
 
 // iconFor elige el dibujo de la app: el que diga el catálogo o, si no dice, el del final de su
@@ -982,7 +992,7 @@ func (s *Server) installStart(w http.ResponseWriter, r *http.Request) {
 		back(w, r, "/tarea/"+id)
 		return
 	case o.App.Paid && !s.entitled(id):
-		s.setFlash("error", o.App.Name+" necesita un código que la incluya. Pídelo con el código de este equipo: "+s.cfg.Machine+".")
+		s.setFlash("error", displayName(o.App.Name)+" necesita un código que la incluya. Pídelo con el código de este equipo: "+s.cfg.Machine+".")
 		back(w, r, "/codigos")
 		return
 	default:
@@ -1027,7 +1037,7 @@ func (s *Server) Open(id string) error {
 	}
 	s.log.Info("app abierta", "app", id, "version", a.Version)
 	s.markOpened(id)
-	s.setFlash("ok", "Abriendo "+a.Name+"…")
+	s.setFlash("ok", "Abriendo "+displayName(a.Name)+"…")
 	return nil
 }
 

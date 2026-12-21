@@ -96,8 +96,8 @@
             <span class="rec-ico" aria-hidden="true">{{sigla .Name}}</span>
             <div>
               {{if .Entitled}}<div class="kick">{{template "check"}}Ya lo tienes</div>{{else}}<div class="kick sug">{{template "check"}}Para tu negocio te recomendamos</div><div class="kick gen">{{template "check"}}Te recomendamos</div>{{end}}
-              <h3>{{family .Name}} <span>{{edition .Name}}</span></h3>
-              {{with .Animal}}<p class="animal">Lleva el nombre de un animal trabajador: {{lower .}}.</p>{{end}}
+              <h3>{{shown .Name}}</h3>
+              {{if edition .Name}}<p class="animal">Programa {{family .Name}}</p>{{end}}
             </div>
           </div>
           <div class="rec-body">
@@ -105,7 +105,7 @@
             <div class="rec-buy">
               {{if .Entitled}}
                 <div class="pr"><b>Activo</b><small>{{if .ExpiresOn}}hasta el {{.ExpiresOn}}{{else}}no vence{{end}}</small></div>
-                {{if .Installed}}<form method="post" action="/abrir/{{.ID}}"><input type="hidden" name="t" value="{{$.Token}}"><button class="btn primary arrow">Abrir {{family .Name}} <i>{{template "arrow"}}</i></button></form>
+                {{if .Installed}}<form method="post" action="/abrir/{{.ID}}"><input type="hidden" name="t" value="{{$.Token}}"><button class="btn primary arrow">Abrir <i>{{template "arrow"}}</i></button></form>
                 {{else}}<form method="post" action="/instalar/{{.ID}}"><input type="hidden" name="t" value="{{$.Token}}"><button class="btn primary arrow">Instalar ahora <i>{{template "arrow"}}</i></button></form>{{end}}
               {{else}}
                 <div class="pr">{{$d := discounted .Price $.Off}}{{if $d}}<s>{{priceMain .Price}}</s><b>{{$d}}</b><span class="off">-{{$.Off}}%</span>{{else}}{{with .Price}}<b>{{priceMain .}}</b><small>{{priceSub .}}</small>{{else}}<b>Pago único</b><small>sin mensualidad</small>{{end}}{{if $.Off}}<span class="off">-{{$.Off}}%</span>{{end}}{{end}}</div>
@@ -178,7 +178,7 @@
 {{define "card"}}{{$c := .C}}
 <details class="ed{{if $c.Installed}} mine{{end}}" id="app-{{$c.ID}}"{{if or .Open $c.Job}} open{{end}}>
   <summary>
-    <span class="ed-name">{{family $c.Name}}{{with edition $c.Name}} <span>{{.}}</span>{{end}}</span>
+    <span class="ed-name">{{shown $c.Name}}</span>
     <span class="ed-price">{{if $c.Installed}}<span class="ok">Instalado</span><small>{{if $c.Business}}para {{lower $c.Business}}{{end}}</small>{{else if $c.Paid}}{{template "price" (dict "P" $c.Price "Off" .Off "Entitled" $c.Entitled)}}{{else}}Gratis<small>{{if $c.Business}}para {{lower $c.Business}}{{end}}</small>{{end}}</span>
     <span class="ed-toggle" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg></span>
   </summary>
@@ -188,6 +188,7 @@
     {{if $c.Features}}<div class="ed-box"><h4>Te resuelve</h4><ul class="ed-feat">{{range $c.Features}}<li>{{.}}</li>{{end}}</ul></div>{{end}}
     <div class="ed-box{{if not (and $c.Paid .Extras)}} ed-wide{{end}}"><h4>Incluye</h4><ul class="ed-kv{{if and $c.Paid .Extras}} one{{end}}">
       <li>Licencia<span>{{if $c.Paid}}1 equipo, para siempre{{else}}gratis{{end}}</span></li>
+      {{if edition $c.Name}}<li>Nombre del programa<span>{{family $c.Name}}</span></li>{{end}}
       <li>Instalación<span>tú mismo, con la guía</span></li>
       <li>Mejoras<span>llegan solas, sin costo</span></li>
       <li>Ayuda<span>por WhatsApp</span></li>
@@ -203,7 +204,7 @@
           <div class="menu">
             {{if $c.Update}}<form method="post" action="/instalar/{{$c.ID}}"><input type="hidden" name="t" value="{{$.Token}}"><button class="link">Instalar la mejora ahora</button></form>
             {{else if $c.Available}}<form method="post" action="/instalar/{{$c.ID}}"><input type="hidden" name="t" value="{{$.Token}}"><button class="link">Reparar (volver a instalar)</button></form>{{end}}
-            <form method="post" action="/desinstalar/{{$c.ID}}" data-confirm="¿Desinstalar {{$c.Name}}? Sus datos se conservan."><input type="hidden" name="t" value="{{$.Token}}"><button class="link danger">Desinstalar</button></form>
+            <form method="post" action="/desinstalar/{{$c.ID}}" data-confirm="¿Desinstalar {{shown $c.Name}}? Sus datos se conservan."><input type="hidden" name="t" value="{{$.Token}}"><button class="link danger">Desinstalar</button></form>
           </div>
         </details>
         <form method="post" action="/abrir/{{$c.ID}}"><input type="hidden" name="t" value="{{$.Token}}"><button class="btn primary arrow" {{if and $c.Paid (not $c.Entitled)}}disabled title="Falta el código"{{end}}>Abrir <i>{{template "arrow"}}</i></button></form>
