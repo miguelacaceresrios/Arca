@@ -535,6 +535,10 @@ main.account { max-width: 1080px; padding-top: 64px; }
 /* Código de otro computador: ofrecer el traslado */
 .move-box { background: var(--tint); border-radius: 14px; padding: 16px 18px; margin: 10px 0 14px; }
 .move-box p { margin: 0 0 12px; line-height: 1.55; }
+.move-opts { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.move-opts > div { display: flex; flex-direction: column; gap: 6px; align-items: flex-start; background: var(--surface); border-radius: 10px; padding: 14px; }
+.move-opts small { color: var(--soft); line-height: 1.5; flex: 1; }
+@media (max-width: 700px) { .move-opts { grid-template-columns: 1fr; } }
 
 /* ---------------------------------------------------------------- modo oscuro (Ajustes → Apariencia)
    Cada color de arriba es light-dark(claro, oscuro): el tema solo elige cuál se usa. */

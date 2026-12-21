@@ -921,7 +921,7 @@ func (s *Server) codesAdd(w http.ResponseWriter, r *http.Request) {
 // moveData arma el aviso de traslado: el código es legítimo pero de otro computador (el cliente
 // cambió de equipo). Lleva el mensaje de WhatsApp con todo lo que hace falta para emitir el nuevo.
 func (s *Server) moveData(l *license.License) map[string]any {
-	d := map[string]any{"Customer": l.Customer, "Apps": s.appNames(l.Apps), "Old": l.Machine}
+	d := map[string]any{"Customer": l.Customer, "Apps": s.appNames(l.Apps), "Old": l.Machine, "ExtraPrice": extraPrice()}
 	s.mu.Lock()
 	contact := s.contact
 	s.mu.Unlock()
@@ -929,6 +929,9 @@ func (s *Server) moveData(l *license.License) map[string]any {
 		msg := "Hola, cambié de computador. Quiero pasar mi licencia " + l.ID + " (" + l.Customer + ": " + s.appNames(l.Apps) +
 			") del equipo " + l.Machine + " a este equipo nuevo: " + s.cfg.Machine + "."
 		d["Wa"] = "https://wa.me/" + contact.WhatsApp + "?text=" + url.QueryEscape(s.waText(msg))
+		extra := "Hola, quiero usar " + s.appNames(l.Apps) + " también en este equipo (equipo adicional). Mi licencia es " + l.ID +
+			" (" + l.Customer + ") del equipo " + l.Machine + "; el código de este equipo es " + s.cfg.Machine + "."
+		d["WaExtra"] = "https://wa.me/" + contact.WhatsApp + "?text=" + url.QueryEscape(s.waText(extra))
 	}
 	return d
 }
@@ -1159,4 +1162,14 @@ func discounted(price string, pct int) string {
 		b.WriteRune(r)
 	}
 	return "$" + b.String()
+}
+
+// extraPrice es el precio de un equipo adicional, el mismo de la tabla de servicios.
+func extraPrice() string {
+	for _, e := range softwareExtras {
+		if e.K == "Equipo adicional" {
+			return strings.TrimPrefix(e.V, "+")
+		}
+	}
+	return ""
 }

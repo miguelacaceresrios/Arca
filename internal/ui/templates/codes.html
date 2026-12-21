@@ -27,8 +27,14 @@
   <label for="codigo"><b>Pegar el código</b></label>
   {{with .Error}}<p class="error">{{.}}</p>{{end}}
   {{with .Move}}<div class="move-box">
-    <p><b>Este código es de otro computador.</b> Es de {{.Customer}} ({{.Apps}}) y quedó en el equipo <span class="mono">{{.Old}}</span>. Si cambiaste de computador, te lo pasamos a este.</p>
-    {{with .Wa}}<a class="btn primary" href="{{.}}" target="_blank" rel="noopener">Pedir el traslado por WhatsApp</a>{{else}}<p class="muted small">Escríbenos con el código de este equipo y te lo pasamos.</p>{{end}}
+    <p><b>Este código es de otro computador.</b> Es de {{.Customer}} ({{.Apps}}) y quedó en el equipo <span class="mono">{{.Old}}</span>.</p>
+    <div class="move-opts">
+      <div><b>Cambié de computador</b><small>El viejo ya no se usa: te pasamos la licencia a este, sin costo.</small>
+        {{with .Wa}}<a class="btn primary" href="{{.}}" target="_blank" rel="noopener">Pedir el traslado</a>{{end}}</div>
+      <div><b>Es un equipo más</b><small>Los dos siguen funcionando{{with .ExtraPrice}}: el equipo adicional cuesta {{.}}, pago único{{end}}.</small>
+        {{with .WaExtra}}<a class="btn" href="{{.}}" target="_blank" rel="noopener">Pedir este equipo</a>{{end}}</div>
+    </div>
+    {{if not .Wa}}<p class="muted small">Escríbenos con el código de este equipo y te ayudamos.</p>{{end}}
   </div>{{end}}
   <textarea id="codigo" name="codigo" rows="4" class="mono" placeholder="ARCA1.…" required spellcheck="false" autofocus>{{.Code}}</textarea>
   <p class="muted small">Si llegó partido en varias líneas por WhatsApp, pégalo así; Arca lo une. Antes de activarlo verás qué programas incluye.</p>

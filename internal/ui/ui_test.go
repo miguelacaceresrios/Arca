@@ -156,7 +156,7 @@ func TestFullFlowFromUSB(t *testing.T) {
 	other, _ := license.Sign(e.priv, license.License{Customer: "X", Machine: "0000-0000-0000-0000", Issued: "2026-11-19", Apps: []string{"atta-ferreteria"}})
 	must(t, e.post("/codigos", url.Values{"codigo": {other}}), "otro equipo")
 	// Revisar un código bueno de otro computador ofrece el traslado en vez de un error seco.
-	must(t, e.post("/codigos", url.Values{"codigo": {other}, "paso": {"revisar"}}), "Este código es de otro computador", "0000-0000-0000-0000", "te lo pasamos a este")
+	must(t, e.post("/codigos", url.Values{"codigo": {other}, "paso": {"revisar"}}), "Este código es de otro computador", "0000-0000-0000-0000", "te pasamos la licencia a este", "Es un equipo más", "300.000")
 	good := e.code("atta-ferreteria")
 	// Revisar muestra qué activa sin guardar nada.
 	must(t, e.post("/codigos", url.Values{"codigo": {good}, "paso": {"revisar"}}), "Revisa antes de activar", "Ferretería El Tornillo", "Atta Ferretería", "Activar estos programas")
