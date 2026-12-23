@@ -453,7 +453,8 @@ body > footer a { color: inherit; }
 .poster { display: block; width: 100%; max-width: 340px; height: auto; overflow: visible; cursor: default; }
 .pw-shadow { fill: var(--ink); }
 .pw-a { fill: var(--ok); }
-.pw-b, .pw-band { fill: #fbf6ec; }
+.pw-b { fill: light-dark(#fbf6ec, #1a1816); }
+.pw-band { fill: #fbf6ec; }
 .pw-band-t { font-family: Geist, "Segoe UI", sans-serif; font-size: 26px; font-weight: 800; letter-spacing: .02em; fill: #1a1816; }
 .pw-top { transition: transform .35s cubic-bezier(.2,.8,.2,1); }
 .promo:hover .pw-top { transform: translate(5px, -5px); }
@@ -562,8 +563,8 @@ main.account { max-width: 1080px; padding-top: 64px; }
 
 /* Pagar por Nequi: el número grande y los dos botones */
 .nequi { display: flex; align-items: center; justify-content: space-between; gap: 18px; flex-wrap: wrap;
-  margin: 0 0 18px; padding: 16px 18px; background: var(--surface); border: 1px solid var(--line); border-radius: 14px; }
-.nequi-info { display: flex; flex-direction: column; gap: 2px; }
+  margin: 14px auto 22px; max-width: 560px; text-align: left; padding: 16px 18px; background: var(--surface); border: 1px solid var(--line); border-radius: 14px; }
+.nequi-info { display: flex; flex-direction: column; gap: 2px; align-items: flex-start; }
 .nequi-info small { font-size: 13px; font-weight: 600; color: var(--muted); }
 .nequi-info b { font-size: 26px; font-weight: 800; letter-spacing: -.01em; font-variant-numeric: tabular-nums; color: var(--ink); }
 .nequi-btns { display: flex; gap: 8px; flex-wrap: wrap; }
