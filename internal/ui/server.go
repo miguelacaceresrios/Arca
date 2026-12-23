@@ -157,6 +157,9 @@ func New(cfg Config) (*Server, error) {
 		"waMsg": func(number, msg string) string {
 			return "https://wa.me/" + number + "?text=" + url.QueryEscape(s.waText(msg))
 		},
+		"waPaid": func(number, machine string) string {
+			return "https://wa.me/" + number + "?text=" + url.QueryEscape(s.waText(paidMsg(machine)))
+		},
 	})
 	s.mgr.Now = cfg.Now
 	s.mgr.Cleanup()
@@ -277,6 +280,16 @@ var funcs = template.FuncMap{
 	},
 	// wa arma el enlace de WhatsApp con el mensaje listo: qué app quiere y el código del equipo,
 	// que es lo que el vendedor necesita para emitir el código.
+	"waPaid": func(number, machine string) string {
+		return "https://wa.me/" + number + "?text=" + url.QueryEscape(paidMsg(machine))
+	},
+	// nequi muestra el número en grupos: 312 343 8422.
+	"nequi": func(n string) string {
+		if len(n) != 10 {
+			return n
+		}
+		return n[:3] + " " + n[3:6] + " " + n[6:]
+	},
 	"wa": func(number, app, machine string) string {
 		return "https://wa.me/" + number + "?text=" + url.QueryEscape(buyMsg(app, machine))
 	},
@@ -1172,4 +1185,9 @@ func extraPrice() string {
 		}
 	}
 	return ""
+}
+
+// paidMsg avisa que ya se pagó por Nequi; la persona adjunta el comprobante en WhatsApp.
+func paidMsg(machine string) string {
+	return "Hola, ya pagué por Nequi. Te envío el comprobante. El código de mi equipo es " + machine + "."
 }

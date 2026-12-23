@@ -52,7 +52,8 @@ type Contact struct {
 	Name     string `json:"nombre,omitempty"`   // quién vende ("Isometrical Digital Solutions")
 	WhatsApp string `json:"whatsapp,omitempty"` // con indicativo y solo números: 573001234567
 	Email    string `json:"correo,omitempty"`
-	Payment  string `json:"pago,omitempty"` // cómo se paga, en una o dos frases
+	Payment  string `json:"pago,omitempty"`  // cómo se paga, en una o dos frases
+	Nequi    string `json:"nequi,omitempty"` // número de Nequi para pagar (10 dígitos)
 }
 
 // Promo es el espacio de oferta del inicio de Arca. Va en el catálogo firmado: se cambia o se
@@ -164,6 +165,7 @@ var (
 	fileRe    = regexp.MustCompile(`^[A-Za-z0-9][A-Za-z0-9._-]{0,120}\.zip$`)
 	hashRe    = regexp.MustCompile(`^[0-9a-f]{64}$`)
 	waRe      = regexp.MustCompile(`^[1-9][0-9]{7,14}$`)
+	nequiRe   = regexp.MustCompile(`^3[0-9]{9}$`)
 	// Marcadores permitidos en los argumentos; Arca los reemplaza al abrir la app.
 	placeholderRe = regexp.MustCompile(`\{[^}]*\}`)
 )
@@ -187,6 +189,9 @@ func (c *Catalog) Validate() error {
 		}
 		if k.Email != "" && (len(k.Email) > 120 || !strings.Contains(k.Email, "@") || strings.ContainsAny(k.Email, " <>\"")) {
 			return fmt.Errorf("contacto: correo inválido %q", k.Email)
+		}
+		if k.Nequi != "" && !nequiRe.MatchString(k.Nequi) {
+			return fmt.Errorf("contacto: el Nequi va con los 10 números del celular, no %q", k.Nequi)
 		}
 		if len(k.Name) > 80 || len(k.Payment) > 400 {
 			return errors.New("contacto: nombre o forma de pago demasiado largos")

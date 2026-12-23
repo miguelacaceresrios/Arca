@@ -160,6 +160,12 @@
       <span class="machine mono" id="maquina">{{.Machine}}</span>
       <button class="btn sm" type="button" data-copy="maquina">Copiar</button>
     </div>
+    {{with .Contact}}{{if .Nequi}}<div class="machine-line nequi-line">
+      <span class="label">Paga por Nequi</span>
+      <span class="machine mono" id="nequi">{{nequi .Nequi}}</span>
+      <button class="btn sm" type="button" data-copy="nequi">Copiar</button>
+      {{if .WhatsApp}}<a class="btn sm" href="{{waPaid .WhatsApp $.Machine}}" target="_blank" rel="noopener">Ya pagué: enviar comprobante</a>{{end}}
+    </div>{{end}}{{end}}
     <div class="buy-cta">
     {{if and .Contact (or .Contact.WhatsApp .Contact.Email)}}
       {{if .Contact.WhatsApp}}<a class="btn primary lg" href="{{wa .Contact.WhatsApp "" .Machine}}" target="_blank" rel="noopener">Escribir por WhatsApp</a>{{end}}
