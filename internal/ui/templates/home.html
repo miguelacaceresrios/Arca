@@ -160,11 +160,12 @@
       <span class="machine mono" id="maquina">{{.Machine}}</span>
       <button class="btn sm" type="button" data-copy="maquina">Copiar</button>
     </div>
-    {{with .Contact}}{{if .Nequi}}<div class="machine-line nequi-line">
-      <span class="label">Paga por Nequi</span>
-      <span class="machine mono" id="nequi">{{nequi .Nequi}}</span>
-      <button class="btn sm" type="button" data-copy="nequi">Copiar</button>
-      {{if .WhatsApp}}<a class="btn sm" href="{{waPaid .WhatsApp $.Machine}}" target="_blank" rel="noopener">Ya pagué: enviar comprobante</a>{{end}}
+    {{with .Contact}}{{if .Nequi}}<div class="nequi">
+      <div class="nequi-info"><small>Paga por Nequi</small><b id="nequi">{{nequi .Nequi}}</b></div>
+      <div class="nequi-btns">
+        <button class="btn" type="button" data-copy="nequi">Copiar número</button>
+        {{if .WhatsApp}}<a class="btn primary" href="{{waPaid .WhatsApp $.Machine}}" target="_blank" rel="noopener">Ya pagué</a>{{end}}
+      </div>
     </div>{{end}}{{end}}
     <div class="buy-cta">
     {{if and .Contact (or .Contact.WhatsApp .Contact.Email)}}
@@ -225,14 +226,29 @@
 
 {{define "price"}}{{$d := ""}}{{if not .Entitled}}{{$d = discounted .P .Off}}{{end}}{{if $d}}<span class="was">{{priceMain .P}}</span>{{$d}}<small class="off-sub">-{{.Off}}% · {{priceSub .P}}</small>{{else}}{{with .P}}{{priceMain .}}<small>{{if and $.Off (not $.Entitled)}}<span class="off">-{{$.Off}}%</span> {{end}}{{priceSub .}}</small>{{else}}Pago único<small>{{if and .Off (not .Entitled)}}<span class="off">-{{.Off}}% de descuento</span>{{else}}sin mensualidad{{end}}</small>{{end}}{{end}}{{end}}
 {{define "promo"}}{{with .Promo}}<aside class="promo" aria-label="Oferta">
-  <div class="poster" aria-hidden="true">
-    <p class="poster-num">{{.Badge}}</p>
-    <p class="poster-word">DESCUENTO</p>
-    <p class="poster-band">{{if eq .DaysLeft 1}}¡ÚLTIMO DÍA!{{else if .DaysLeft}}¡QUEDAN {{.DaysLeft}} DÍAS!{{else if .UntilText}}HASTA EL {{upper .UntilText}}{{else}}POR TIEMPO LIMITADO{{end}}</p>
-  </div>
+  <svg class="poster" viewBox="0 0 384 460" aria-hidden="true" focusable="false">
+    <defs>
+      <g id="pw" font-family="Geist, Segoe UI, sans-serif" font-size="104" font-weight="900" letter-spacing="-3">
+      <text x="40" y="84" textLength="320" lengthAdjust="spacingAndGlyphs">PAGA</text>
+      <text x="40" y="172" textLength="320" lengthAdjust="spacingAndGlyphs">{{if .Percent}}{{.Percent}}%{{else}}{{.Badge}}{{end}}</text>
+      <text x="40" y="260" textLength="320" lengthAdjust="spacingAndGlyphs">MENOS</text>
+      <text x="40" y="348" textLength="320" lengthAdjust="spacingAndGlyphs">HOY</text>
+        <rect x="40" y="366" width="320" height="54"/>
+      </g>
+    </defs>
+    <g class="pw-shadow">{{range extrude 30}}<use href="#pw" x="-{{.}}" y="{{.}}"/>{{end}}</g>
+    <g class="pw-top" font-family="Geist, Segoe UI, sans-serif" font-size="104" font-weight="900" letter-spacing="-3">
+      <text class="pw-a" x="40" y="84" textLength="320" lengthAdjust="spacingAndGlyphs">PAGA</text>
+      <text class="pw-a" x="40" y="172" textLength="320" lengthAdjust="spacingAndGlyphs">{{if .Percent}}{{.Percent}}%{{else}}{{.Badge}}{{end}}</text>
+      <text class="pw-a" x="40" y="260" textLength="320" lengthAdjust="spacingAndGlyphs">MENOS</text>
+      <text class="pw-b" x="40" y="348" textLength="320" lengthAdjust="spacingAndGlyphs">HOY</text>
+      <rect class="pw-band" x="40" y="366" width="320" height="54"/>
+      <text class="pw-band-t" x="200" y="403" text-anchor="middle">{{if eq .DaysLeft 1}}¡ÚLTIMO DÍA!{{else if .DaysLeft}}¡QUEDAN {{.DaysLeft}} DÍAS!{{else if .UntilText}}HASTA EL {{upper .UntilText}}{{else}}POR TIEMPO LIMITADO{{end}}</text>
+    </g>
+  </svg>
   <p class="sr-only">{{.Badge}} de descuento{{if .UntilText}} hasta el {{.UntilText}}{{end}}.</p>
   <div class="promo-foot">
-    <p class="promo-name">{{.Title}}{{if .UntilText}}<span> · hasta el {{.UntilText}}</span>{{end}}</p>
+    <p class="promo-name">{{.Title}}{{if .UntilText}}<span>Hasta el {{.UntilText}}</span>{{end}}</p>
     <p class="promo-text">{{.Text}}</p>
     <ul class="promo-list">
       <li>{{template "tick"}}Cualquier programa</li>

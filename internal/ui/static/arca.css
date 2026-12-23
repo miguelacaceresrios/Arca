@@ -443,26 +443,24 @@ body > footer a { color: inherit; }
 @media (max-width: 720px) { .plans { grid-template-columns: 1fr; } .tabs button { font-size: 15px; } .tabs small { font-size: 11px; } }
 
 /* Oferta: tarjeta dentro del hero, misma familia que las tarjetas de programas */
-.hero-promo { display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); align-items: center; gap: 56px; }
+.hero-promo { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 340px); grid-template-rows: auto 1fr; column-gap: 80px; row-gap: 30px; align-items: start; }
+.hero-promo .hero-copy { grid-column: 1; grid-row: 1; }
+.hero-promo .promo { display: contents; }
+.hero-promo .poster { grid-column: 2; grid-row: 1 / span 2; align-self: center; }
+.hero-promo .promo-foot { grid-column: 1; grid-row: 2; max-width: 520px; }
 /* Promo como afiche: sin tarjeta, las letras van sueltas sobre la página (como un cartel) */
-.promo { display: flex; flex-direction: column; gap: 18px; max-width: 470px; justify-self: end; width: 100%; padding: 6px 24px 6px 0; }
-.poster { text-align: left; cursor: default; }
-.poster-num, .poster-word, .poster-band { transition: transform .35s cubic-bezier(.2,.8,.2,1), text-shadow .35s, box-shadow .35s;
-  -webkit-font-smoothing: antialiased; text-rendering: geometricPrecision; }
-.promo:hover .poster-num { transform: translate(-5px, -5px); text-shadow: 0.5px 0.5px 0 var(--ink), 1px 1px 0 var(--ink), 1.5px 1.5px 0 var(--ink), 2px 2px 0 var(--ink), 2.5px 2.5px 0 var(--ink), 3px 3px 0 var(--ink), 3.5px 3.5px 0 var(--ink), 4px 4px 0 var(--ink), 4.5px 4.5px 0 var(--ink), 5px 5px 0 var(--ink), 5.5px 5.5px 0 var(--ink), 6px 6px 0 var(--ink), 6.5px 6.5px 0 var(--ink), 7px 7px 0 var(--ink), 7.5px 7.5px 0 var(--ink), 8px 8px 0 var(--ink), 8.5px 8.5px 0 var(--ink), 9px 9px 0 var(--ink), 9.5px 9.5px 0 var(--ink), 10px 10px 0 var(--ink), 10.5px 10.5px 0 var(--ink), 11px 11px 0 var(--ink), 11.5px 11.5px 0 var(--ink), 12px 12px 0 var(--ink), 12.5px 12.5px 0 var(--ink), 13px 13px 0 var(--ink), 13.5px 13.5px 0 var(--ink), 14px 14px 0 var(--ink), 14.5px 14.5px 0 var(--ink), 15px 15px 0 var(--ink), 15.5px 15.5px 0 var(--ink), 16px 16px 0 var(--ink), 16.5px 16.5px 0 var(--ink), 17px 17px 0 var(--ink), 17.5px 17.5px 0 var(--ink), 18px 18px 0 var(--ink), 18.5px 18.5px 0 var(--ink), 19px 19px 0 var(--ink); }
-.promo:hover .poster-word { transform: translate(-4px, -4px); text-shadow: 0.5px 0.5px 0 var(--ink), 1px 1px 0 var(--ink), 1.5px 1.5px 0 var(--ink), 2px 2px 0 var(--ink), 2.5px 2.5px 0 var(--ink), 3px 3px 0 var(--ink), 3.5px 3.5px 0 var(--ink), 4px 4px 0 var(--ink), 4.5px 4.5px 0 var(--ink), 5px 5px 0 var(--ink), 5.5px 5.5px 0 var(--ink), 6px 6px 0 var(--ink), 6.5px 6.5px 0 var(--ink), 7px 7px 0 var(--ink), 7.5px 7.5px 0 var(--ink), 8px 8px 0 var(--ink), 8.5px 8.5px 0 var(--ink), 9px 9px 0 var(--ink), 9.5px 9.5px 0 var(--ink), 10px 10px 0 var(--ink), 10.5px 10.5px 0 var(--ink), 11px 11px 0 var(--ink), 11.5px 11.5px 0 var(--ink), 12px 12px 0 var(--ink), 12.5px 12.5px 0 var(--ink), 13px 13px 0 var(--ink), 13.5px 13.5px 0 var(--ink), 14px 14px 0 var(--ink); }
-.promo:hover .poster-band { transform: translate(-3px, -3px) rotate(-1.5deg); box-shadow: 11px 11px 0 var(--ink); }
-@media (prefers-reduced-motion: reduce) { .poster-num, .poster-word, .poster-band { transition: none; } }
-.poster p { margin: 0; text-transform: uppercase; }
-.poster-num { font-size: clamp(104px, 11vw, 160px); font-weight: 800; line-height: .84; letter-spacing: -.065em; color: var(--ok);
-  text-shadow: 0.5px 0.5px 0 var(--ink), 1px 1px 0 var(--ink), 1.5px 1.5px 0 var(--ink), 2px 2px 0 var(--ink), 2.5px 2.5px 0 var(--ink), 3px 3px 0 var(--ink), 3.5px 3.5px 0 var(--ink), 4px 4px 0 var(--ink), 4.5px 4.5px 0 var(--ink), 5px 5px 0 var(--ink), 5.5px 5.5px 0 var(--ink), 6px 6px 0 var(--ink), 6.5px 6.5px 0 var(--ink), 7px 7px 0 var(--ink), 7.5px 7.5px 0 var(--ink), 8px 8px 0 var(--ink), 8.5px 8.5px 0 var(--ink), 9px 9px 0 var(--ink), 9.5px 9.5px 0 var(--ink), 10px 10px 0 var(--ink), 10.5px 10.5px 0 var(--ink), 11px 11px 0 var(--ink), 11.5px 11.5px 0 var(--ink), 12px 12px 0 var(--ink), 12.5px 12.5px 0 var(--ink), 13px 13px 0 var(--ink), 13.5px 13.5px 0 var(--ink), 14px 14px 0 var(--ink); }
-.poster-word { margin-top: 14px !important; font-size: clamp(50px, 5.2vw, 72px); font-weight: 800; line-height: .88; letter-spacing: -.045em;
-  color: var(--paper); text-shadow: 0.5px 0.5px 0 var(--ink), 1px 1px 0 var(--ink), 1.5px 1.5px 0 var(--ink), 2px 2px 0 var(--ink), 2.5px 2.5px 0 var(--ink), 3px 3px 0 var(--ink), 3.5px 3.5px 0 var(--ink), 4px 4px 0 var(--ink), 4.5px 4.5px 0 var(--ink), 5px 5px 0 var(--ink), 5.5px 5.5px 0 var(--ink), 6px 6px 0 var(--ink), 6.5px 6.5px 0 var(--ink), 7px 7px 0 var(--ink), 7.5px 7.5px 0 var(--ink), 8px 8px 0 var(--ink), 8.5px 8.5px 0 var(--ink), 9px 9px 0 var(--ink), 9.5px 9.5px 0 var(--ink), 10px 10px 0 var(--ink); }
-.poster-band { display: inline-block; margin-top: 20px !important; background: var(--surface); color: var(--ink); font-size: 19px; font-weight: 800;
-  letter-spacing: .02em; padding: 7px 14px; border: 2px solid var(--ink); box-shadow: 8px 8px 0 var(--ink); }
+.promo { display: flex; flex-direction: column; gap: 22px; max-width: 380px; justify-self: end; width: 100%; padding: 0; }
+.poster { display: block; width: 100%; max-width: 340px; height: auto; overflow: visible; cursor: default; }
+.pw-shadow { fill: var(--ink); }
+.pw-a { fill: var(--ok); }
+.pw-b, .pw-band { fill: #fbf6ec; }
+.pw-band-t { font-family: Geist, "Segoe UI", sans-serif; font-size: 26px; font-weight: 800; letter-spacing: .02em; fill: #1a1816; }
+.pw-top { transition: transform .35s cubic-bezier(.2,.8,.2,1); }
+.promo:hover .pw-top { transform: translate(5px, -5px); }
+@media (prefers-reduced-motion: reduce) { .pw-top { transition: none; } }
 .promo-foot { display: flex; flex-direction: column; gap: 8px; }
 .promo-name { margin: 0; font-size: 17px; font-weight: 700; color: var(--ok); }
-.promo-name span { color: var(--ink); font-weight: 700; }
+.promo-name span { display: block; margin-top: 2px; color: var(--ink); font-size: 22px; font-weight: 800; letter-spacing: -.02em; }
 .promo-text { margin: 0; font-size: 15px; line-height: 1.5; color: var(--soft); }
 .promo-list { list-style: none; margin: 0 0 2px; padding: 0; display: flex; flex-wrap: wrap; gap: 6px 16px; }
 .promo-list li { display: flex; align-items: center; gap: 6px; font-size: 13.5px; font-weight: 600; }
@@ -471,7 +469,7 @@ body > footer a { color: inherit; }
 .hero-mine .promo { margin: 28px auto 0; text-align: left; }
 @keyframes promo-blink { 50% { opacity: .3; } }
 @media (prefers-reduced-motion: reduce) { .promo-dot { animation: none; } }
-@media (max-width: 860px) { .hero-promo { grid-template-columns: 1fr; gap: 28px; } .promo { justify-self: start; } }
+@media (max-width: 860px) { .hero-promo { grid-template-columns: 1fr; } .hero-promo .poster { grid-column: 1; grid-row: 2; } .hero-promo .promo-foot { grid-row: 3; } }
 
 /* Precio con descuento de la promo */
 .ed-price .was { display: block; font-size: 14px; font-weight: 600; color: var(--muted); text-decoration: line-through; text-decoration-color: var(--line2); text-decoration-thickness: 1.5px; }
@@ -561,3 +559,11 @@ main.account { max-width: 1080px; padding-top: 64px; }
 .sw-oscuro i:first-child { background: #161412; } .sw-oscuro i:last-child { background: #f1ebe0; flex: .35; }
 .sw-sistema i:first-child { background: #f4f1ea; } .sw-sistema i:last-child { background: #161412; }
 @media (max-width: 640px) { .themes { grid-template-columns: 1fr; } }
+
+/* Pagar por Nequi: el número grande y los dos botones */
+.nequi { display: flex; align-items: center; justify-content: space-between; gap: 18px; flex-wrap: wrap;
+  margin: 0 0 18px; padding: 16px 18px; background: var(--surface); border: 1px solid var(--line); border-radius: 14px; }
+.nequi-info { display: flex; flex-direction: column; gap: 2px; }
+.nequi-info small { font-size: 13px; font-weight: 600; color: var(--muted); }
+.nequi-info b { font-size: 26px; font-weight: 800; letter-spacing: -.01em; font-variant-numeric: tabular-nums; color: var(--ink); }
+.nequi-btns { display: flex; gap: 8px; flex-wrap: wrap; }

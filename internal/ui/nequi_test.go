@@ -15,7 +15,7 @@ func TestPayByNequi(t *testing.T) {
 		"atta.exe", testkit.Zip(t, map[string]string{"atta.exe": "pos"}))
 	e.srv.Refresh(context.Background())
 	_, body := e.get("/")
-	must(t, body, "Paga por Nequi", "300 123 4567", "Ya pagué: enviar comprobante", "pagu%C3%A9&#43;por&#43;Nequi")
+	must(t, body, "Paga por Nequi", "300 123 4567", "Ya pagué", "Copiar número", "pagu%C3%A9&#43;por&#43;Nequi")
 }
 
 func TestNequiValidated(t *testing.T) {
