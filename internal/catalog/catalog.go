@@ -58,12 +58,12 @@ type Contact struct {
 // Promo es el espacio de oferta del inicio de Arca. Va en el catálogo firmado: se cambia o se
 // quita publicando el catálogo, sin sacar versión, y se oculta sola cuando pasa "hasta".
 type Promo struct {
-	Badge   string `json:"insignia"`          // corto, en grande: "-15%"
-	Title   string `json:"titulo"`            // "Descuento de lanzamiento"
-	Text    string `json:"texto"`             // una frase con la condición
-	Button  string `json:"boton,omitempty"`   // texto del botón; por defecto "Lo quiero"
-	Message string `json:"mensaje,omitempty"` // mensaje de WhatsApp ya escrito
-	Until   string `json:"hasta,omitempty"`   // AAAA-MM-DD, último día; vacío = sin fecha
+	Badge   string `json:"insignia"`             // corto, en grande: "-15%"
+	Title   string `json:"titulo"`               // "Descuento de lanzamiento"
+	Text    string `json:"texto"`                // una frase con la condición
+	Button  string `json:"boton,omitempty"`      // texto del botón; por defecto "Lo quiero"
+	Message string `json:"mensaje,omitempty"`    // mensaje de WhatsApp ya escrito
+	Until   string `json:"hasta,omitempty"`      // AAAA-MM-DD, último día; vacío = sin fecha
 	Percent int    `json:"porcentaje,omitempty"` // descuento sobre los programas pagos (1-90); 0 = no tacha precios
 }
 

@@ -23,13 +23,13 @@ type customPlan struct {
 
 var webPlans = []webPlan{
 	{Tag: "Para empezar", Name: "Presencia", Price: "$600.000", Days: "7 días", Icon: "eye", Goal: "Que me encuentren", GoalSub: "Y me escriban por WhatsApp",
-		Why: []string{"Apareces en Google con tu dirección", "Botón directo a tu WhatsApp", "Hosting del primer año incluido"},
+		Why:      []string{"Apareces en Google con tu dirección", "Botón directo a tu WhatsApp", "Hosting del primer año incluido"},
 		Includes: []kv{{"Páginas", "1"}, {"Contacto y WhatsApp", "sí"}, {"Hosting", "1 año"}}},
 	{Tag: "La más pedida", Name: "Negocio", Price: "$1.200.000", Days: "15 días", Featured: true, Icon: "list", Goal: "Que vean lo que ofrezco", GoalSub: "Productos o servicios",
-		Why: []string{"Muestras tus productos o servicios", "Hasta 5 páginas", "Dominio y hosting del primer año"},
+		Why:      []string{"Muestras tus productos o servicios", "Hasta 5 páginas", "Dominio y hosting del primer año"},
 		Includes: []kv{{"Páginas", "hasta 5"}, {"Catálogo", "sí"}, {"Dominio y hosting", "1 año"}}},
 	{Tag: "Para vender", Name: "Tienda", Price: "$2.200.000", Days: "30 días", Icon: "cart", Goal: "Que me compren en línea", GoalSub: "Pedidos y pagos",
-		Why: []string{"Tus clientes piden y pagan en línea", "Catálogo que tú mismo actualizas", "Dominio y hosting del primer año"},
+		Why:      []string{"Tus clientes piden y pagan en línea", "Catálogo que tú mismo actualizas", "Dominio y hosting del primer año"},
 		Includes: []kv{{"Catálogo con pedidos", "sí"}, {"Pagos en línea", "sí"}, {"Dominio y hosting", "1 año"}}},
 }
 
@@ -45,7 +45,6 @@ var customPlans = []customPlan{
 		Includes:   []kv{{"Venta en línea", "sí"}, {"Control de acceso", "QR"}, {"Servidor", "incluido"}},
 		Guarantees: []kv{{"Si cancelas", "te entregamos tus datos"}, {"Permanencia", "por evento"}}},
 }
-
 
 // softwareExtras es el recuadro "Opcional" de los programas pagos.
 var softwareExtras = []kv{{"Equipo adicional", "+$300.000"}}
