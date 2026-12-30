@@ -587,12 +587,13 @@ main.account { max-width: 1080px; padding-top: 64px; }
 .ed-scene .ed-box { background: none; padding: 0; width: 100%; }
 .ed-scene .ed-tbl td { box-shadow: 0 1px 0 light-dark(rgba(60,40,10,.06), rgba(0,0,0,.3)); }
 .ed-scene .ed-tbl th { color: var(--biz); }
-.ed-day h4, .ed-facts-h { margin: 0 0 12px; font-size: 13px; font-weight: 800; letter-spacing: .12em; text-transform: uppercase; color: var(--muted); }
-.ed-day ol { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; counter-reset: dia; }
-.ed-day li { counter-increment: dia; padding: 16px 0 0; border-top: 2px solid var(--biz); }
-.ed-day li::before { content: "0" counter(dia); display: block; font-family: var(--mono); font-size: 13px; font-weight: 600; color: var(--biz); margin-bottom: 8px; }
-.ed-day li span { display: block; font-size: 17px; font-weight: 800; letter-spacing: -.015em; line-height: 1.25; color: var(--ink); }
-.ed-day li p { margin: 6px 0 0; font-size: 14.5px; line-height: 1.5; color: var(--soft); }
+.ed-day h4 { margin: 0 0 14px; font-size: 17px; font-weight: 750; letter-spacing: -.015em; color: var(--ink); }
+.ed-day ul { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
+.ed-day li { padding: 20px 20px 22px; border-radius: 14px; background: var(--paper); display: flex; flex-direction: column; gap: 10px; transition: background .25s; }
+.ed-day li:hover { background: color-mix(in srgb, var(--biz-bg) 70%, var(--paper)); }
+.ed-day q { quotes: "“" "”"; font-size: 14px; font-weight: 600; color: var(--muted); line-height: 1.4; }
+.ed-day q::before, .ed-day q::after { color: var(--biz); font-weight: 800; }
+.ed-day li p { margin: 0; font-size: 16px; font-weight: 650; line-height: 1.4; letter-spacing: -.01em; color: var(--ink); }
 .ed-facts { list-style: none; margin: 0; padding: 14px 0 0; border-top: 1px solid var(--line); display: flex; flex-wrap: wrap; gap: 10px 34px; }
 .ed-facts li { display: flex; flex-direction: column; gap: 2px; font-size: 14px; }
 .ed-facts b { font-weight: 800; color: var(--ink); }
@@ -601,7 +602,9 @@ main.account { max-width: 1080px; padding-top: 64px; }
 @media (max-width: 760px) {
   .ed-hero { grid-template-columns: 1fr; }
   .ed-scene { clip-path: none; padding: 20px; }
-  .ed-day ol { grid-template-columns: 1fr; }
+  .ed-day ul { grid-template-columns: 1fr; }
 }
-.ed-ico { flex: none; width: 46px; height: 46px; border-radius: 12px; display: grid; place-items: center; background: var(--biz-bg); color: var(--biz); }
-.ed-ico svg { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 1.9; stroke-linecap: round; stroke-linejoin: round; }
+.ed-ico { flex: none; width: 50px; height: 50px; border-radius: 14px; display: grid; place-items: center; background: var(--biz-bg); color: var(--biz); }
+.ed-ico svg { width: 30px; height: 30px; }
+.ed-ico svg[viewBox="0 0 24 24"] { width: 24px; height: 24px; fill: none; stroke: currentColor; stroke-width: 1.9; stroke-linecap: round; stroke-linejoin: round; }
+.ed-ico .facet { stroke: var(--biz-bg); }
