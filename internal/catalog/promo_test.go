@@ -40,7 +40,10 @@ func TestPromoValidate(t *testing.T) {
 }
 
 func TestPromoAgenda(t *testing.T) {
-	day := func(s string) time.Time { v, _ := time.ParseInLocation("2006-01-02", s, time.Local); return v.Add(12 * time.Hour) }
+	day := func(s string) time.Time {
+		v, _ := time.ParseInLocation("2006-01-02", s, time.Local)
+		return v.Add(12 * time.Hour)
+	}
 	c := &Catalog{V: 1,
 		Promo: &Promo{Badge: "-15%", Title: "vieja", Text: "x"},
 		Promos: []Promo{

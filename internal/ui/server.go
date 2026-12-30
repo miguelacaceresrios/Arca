@@ -219,7 +219,7 @@ var funcs = template.FuncMap{
 		}
 		return strings.ToUpper(string(r[0])) + strings.ToLower(string(r[1]))
 	},
-	"seq":   func(n int) []int { return make([]int, n) },
+	"seq": func(n int) []int { return make([]int, n) },
 	// extrude da los pasos (1..n) de la sombra en bloque del cartel de descuento.
 	"extrude": func(n int) []int {
 		out := make([]int, n)
