@@ -236,7 +236,7 @@ var funcs = template.FuncMap{
 	"priceSub":  func(p string) string { _, s, _ := strings.Cut(p, "·"); return strings.TrimSpace(s) },
 	// discounted aplica el descuento al precio ("$1.500.000 · pago único" -> "$1.275.000").
 	// Vacío si el precio no trae un número o no hay descuento.
-	"needs": func(icon string) []need { return bizNeeds[icon] },
+	"needs":      func(icon string) []need { return bizNeeds[icon] },
 	"discounted": discounted,
 	// offFor es el descuento de la promo para un programa: 0 si la promo es de otros.
 	"offFor": func(p *promoView, id string) int {
