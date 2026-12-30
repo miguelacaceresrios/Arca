@@ -568,3 +568,40 @@ main.account { max-width: 1080px; padding-top: 64px; }
 .nequi-info small { font-size: 13px; font-weight: 600; color: var(--muted); }
 .nequi-info b { font-size: 26px; font-weight: 800; letter-spacing: -.01em; font-variant-numeric: tabular-nums; color: var(--ink); }
 .nequi-btns { display: flex; gap: 8px; flex-wrap: wrap; }
+
+/* Ficha de cada negocio: un color propio y suave, la escena del programa y su día normal. */
+.biz-ferreteria { --biz: light-dark(#4f6640, #a9c093); --biz-bg: light-dark(#e6eadc, #262b21); }
+.biz-drogueria { --biz: light-dark(#2f5f6b, #8fbfc9); --biz-bg: light-dark(#dde8e8, #1f2a2c); }
+.biz-boutique { --biz: light-dark(#8e5149, #dba69c); --biz-bg: light-dark(#f0e0db, #2e2220); }
+.biz-compraventa { --biz: light-dark(#7d6328, #d6bd7c); --biz-bg: light-dark(#eee5cf, #2c2619); }
+:where(.ed) { --biz: var(--ok); --biz-bg: var(--tint); }
+.ed-panel:has(> .ed-hero) { grid-template-columns: 1fr; gap: 22px; }
+.ed-hero { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.05fr); border-radius: 14px; overflow: hidden; background: var(--paper); }
+.ed-hero-t { padding: 26px 26px 24px; display: flex; flex-direction: column; gap: 14px; }
+.ed-kick { margin: 0; font-size: 13px; font-weight: 800; letter-spacing: .12em; text-transform: uppercase; color: var(--biz); }
+.ed-panel .ed-pitch { margin: 0; font-size: 24px; font-weight: 800; line-height: 1.2; letter-spacing: -.025em; color: var(--ink); max-width: 24ch; }
+.ed-panel .ed-feat { gap: 9px; padding: 0; }
+.ed-panel .ed-feat li { background: none; padding: 0; display: flex; gap: 10px; align-items: center; font-size: 15px; font-weight: 600; color: var(--soft); }
+.ed-panel .ed-feat svg { flex: none; width: 16px; height: 16px; color: var(--biz); }
+.ed-scene { background: var(--biz-bg); clip-path: polygon(9% 0, 100% 0, 100% 100%, 0 100%); padding: 26px 22px 22px 13%; display: flex; align-items: center; }
+.ed-scene .ed-box { background: none; padding: 0; width: 100%; }
+.ed-scene .ed-tbl td { box-shadow: 0 1px 0 light-dark(rgba(60,40,10,.06), rgba(0,0,0,.3)); }
+.ed-scene .ed-tbl th { color: var(--biz); }
+.ed-day h4, .ed-facts-h { margin: 0 0 12px; font-size: 13px; font-weight: 800; letter-spacing: .12em; text-transform: uppercase; color: var(--muted); }
+.ed-day ol { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; counter-reset: dia; }
+.ed-day li { counter-increment: dia; padding: 16px 0 0; border-top: 2px solid var(--biz); }
+.ed-day li::before { content: "0" counter(dia); display: block; font-family: var(--mono); font-size: 13px; font-weight: 600; color: var(--biz); margin-bottom: 8px; }
+.ed-day li span { display: block; font-size: 17px; font-weight: 800; letter-spacing: -.015em; line-height: 1.25; color: var(--ink); }
+.ed-day li p { margin: 6px 0 0; font-size: 14.5px; line-height: 1.5; color: var(--soft); }
+.ed-facts { list-style: none; margin: 0; padding: 14px 0 0; border-top: 1px solid var(--line); display: flex; flex-wrap: wrap; gap: 10px 34px; }
+.ed-facts li { display: flex; flex-direction: column; gap: 2px; font-size: 14px; }
+.ed-facts b { font-weight: 800; color: var(--ink); }
+.ed-facts span { color: var(--muted); font-weight: 600; }
+.ed-facts .mono { font-family: var(--mono); font-variant-numeric: tabular-nums; }
+@media (max-width: 760px) {
+  .ed-hero { grid-template-columns: 1fr; }
+  .ed-scene { clip-path: none; padding: 20px; }
+  .ed-day ol { grid-template-columns: 1fr; }
+}
+.ed-ico { flex: none; width: 46px; height: 46px; border-radius: 12px; display: grid; place-items: center; background: var(--biz-bg); color: var(--biz); }
+.ed-ico svg { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 1.9; stroke-linecap: round; stroke-linejoin: round; }

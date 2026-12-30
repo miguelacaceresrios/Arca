@@ -182,23 +182,30 @@
 {{template "foot" .}}{{end}}
 
 {{define "card"}}{{$c := .C}}
-<details class="ed{{if $c.Installed}} mine{{end}}" id="app-{{$c.ID}}"{{if or .Open $c.Job}} open{{end}}>
+<details class="ed biz-{{$c.Icon}}{{if $c.Installed}} mine{{end}}" id="app-{{$c.ID}}"{{if or .Open $c.Job}} open{{end}}>
   <summary>
+    <span class="ed-ico" aria-hidden="true">{{template "bizicon" $c.Icon}}</span>
     <span class="ed-name">{{shown $c.Name}}</span>
     <span class="ed-price">{{if $c.Installed}}<span class="ok">Instalado</span><small>{{if $c.Business}}para {{lower $c.Business}}{{end}}</small>{{else if $c.Paid}}{{template "price" (dict "P" $c.Price "Off" .Off "Entitled" $c.Entitled)}}{{else}}Gratis<small>{{if $c.Business}}para {{lower $c.Business}}{{end}}</small>{{end}}</span>
     <span class="ed-toggle" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg></span>
   </summary>
   <div class="ed-panel">
-    {{with $c.Description}}<p class="ed-pitch">{{.}}</p>{{end}}
-    {{template "sample" $c.Icon}}
-    {{if $c.Features}}<div class="ed-box"><h4>Te resuelve</h4><ul class="ed-feat">{{range $c.Features}}<li>{{.}}</li>{{end}}</ul></div>{{end}}
-    <div class="ed-box{{if not (and $c.Paid .Extras)}} ed-wide{{end}}"><h4>Incluye</h4><ul class="ed-kv{{if and $c.Paid .Extras}} one{{end}}">
-      <li>Licencia<span>{{if $c.Paid}}1 equipo, para siempre{{else}}gratis{{end}}</span></li>
-      <li>Instalación<span>tú mismo, con la guía</span></li>
-      <li>Mejoras<span>llegan solas, sin costo</span></li>
-      <li>Ayuda<span>por WhatsApp</span></li>
-    </ul></div>
-    {{if and $c.Paid .Extras}}<div class="ed-box"><h4>Opcional</h4><ul class="ed-kv one">{{range .Extras}}<li>{{.K}}<b class="mono">{{.V}}</b></li>{{end}}</ul></div>{{end}}
+    <div class="ed-hero">
+      <div class="ed-hero-t">
+        {{with $c.Business}}<p class="ed-kick">{{.}}</p>{{end}}
+        {{with $c.Description}}<p class="ed-pitch">{{.}}</p>{{end}}
+        {{if $c.Features}}<ul class="ed-feat">{{range $c.Features}}<li>{{template "check"}}{{.}}</li>{{end}}</ul>{{end}}
+      </div>
+      <div class="ed-scene" aria-hidden="true">{{template "sample" $c.Icon}}</div>
+    </div>
+    {{with needs $c.Icon}}<div class="ed-day ed-wide"><h4>Un día normal en tu negocio</h4><ol>{{range .}}<li><span>{{.When}}</span><p>{{.What}}</p></li>{{end}}</ol></div>{{end}}
+    <ul class="ed-facts ed-wide">
+      <li><b>{{if $c.Paid}}Pago único{{else}}Gratis{{end}}</b><span>{{if $c.Paid}}1 equipo, para siempre{{else}}sin código{{end}}</span></li>
+      <li><b>Mejoras</b><span>llegan solas, sin costo</span></li>
+      <li><b>Instalas tú</b><span>con la guía, en minutos</span></li>
+      <li><b>Ayuda</b><span>por WhatsApp</span></li>
+      {{if and $c.Paid .Extras}}{{range .Extras}}<li><b>{{.K}}</b><span class="mono">{{.V}}</span></li>{{end}}{{end}}
+    </ul>
     {{if $c.Update}}<p class="update ed-wide"><b>Mejora lista</b>{{with $c.Notes}} — {{.}}{{end}}</p>{{end}}
     {{with $c.Job}}{{if not .Finished}}<a class="progress ed-wide" href="/tarea/{{$c.ID}}"><progress max="100" value="{{pct .Done .Total}}"></progress><em>Instalando… {{pct .Done .Total}}%</em></a>{{else if .Err}}<p class="error small ed-wide">No se pudo instalar. {{.Err}}</p>{{end}}{{end}}
     <div class="ed-buy">

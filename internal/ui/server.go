@@ -236,6 +236,7 @@ var funcs = template.FuncMap{
 	"priceSub":  func(p string) string { _, s, _ := strings.Cut(p, "·"); return strings.TrimSpace(s) },
 	// discounted aplica el descuento al precio ("$1.500.000 · pago único" -> "$1.275.000").
 	// Vacío si el precio no trae un número o no hay descuento.
+	"needs": func(icon string) []need { return bizNeeds[icon] },
 	"discounted": discounted,
 	// offFor es el descuento de la promo para un programa: 0 si la promo es de otros.
 	"offFor": func(p *promoView, id string) int {
@@ -1206,4 +1207,31 @@ func extraPrice() string {
 // paidMsg avisa que ya se pagó por Nequi; la persona adjunta el comprobante en WhatsApp.
 func paidMsg(machine string) string {
 	return "Hola, ya pagué por Nequi. Te envío el comprobante. El código de mi equipo es " + machine + "."
+}
+
+// need es un momento del día del negocio y cómo lo resuelve el programa: así cada tarjeta habla
+// del negocio de quien la lee, no de funciones sueltas.
+type need struct{ When, What string }
+
+var bizNeeds = map[string][]need{
+	"ferreteria": {
+		{"Te piden 3 metros de manguera", "Vendes por metro, kilo o bulto y el inventario se descuenta solo."},
+		{"Un maestro lleva y paga el viernes", "Queda en su fiado, con cupo, y le cobras con un toque."},
+		{"Se está acabando el cemento", "El pedido sugerido te dice cuánto pedir y a qué proveedor."},
+	},
+	"drogueria": {
+		{"Llega el pedido del laboratorio", "Guardas cada lote con su fecha de vencimiento."},
+		{"Vendes acetaminofén", "Sale primero el lote que vence antes, sin pensarlo."},
+		{"Algo vence el otro mes", "Te avisa con tiempo para venderlo o devolverlo."},
+	},
+	"boutique": {
+		{"¿La tienes en M y en negro?", "Lo ves en la cuadrícula talla × color al instante."},
+		{"Una clienta aparta con abono", "Queda con fecha límite y el saldo a la vista. Adiós cuaderno."},
+		{"Cierras el mes", "Sabes qué talla y color se vende y cuál se queda colgado."},
+	},
+	"compraventa": {
+		{"Traen una cadena de oro", "Haces el contrato con el kilataje y los intereses calculados."},
+		{"El cliente renueva o abona", "Queda en el contrato con su nueva fecha, sin cuentas a mano."},
+		{"Fin de mes", "El libro para la UIAF ya está listo para entregar."},
+	},
 }
