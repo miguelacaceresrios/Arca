@@ -608,3 +608,15 @@ main.account { max-width: 1080px; padding-top: 64px; }
 .ed-ico svg { width: 30px; height: 30px; }
 .ed-ico svg[viewBox="0 0 24 24"] { width: 24px; height: 24px; fill: none; stroke: currentColor; stroke-width: 1.9; stroke-linecap: round; stroke-linejoin: round; }
 .ed-ico .facet { stroke: var(--biz-bg); }
+
+/* Tornasol: las palabras destacadas de los títulos con un brillo holográfico suave que se mueve lento. */
+.hero h1 .dim, .sec-head h2 .dim, .buy h2 .dim, h1 .dim {
+  background: linear-gradient(100deg,
+    light-dark(#c2729a, #f0b3cf), light-dark(#8a76cf, #c7b9f5), light-dark(#3f93b8, #9fd4ec),
+    light-dark(#4f9c7d, #a8e0c4), light-dark(#c49343, #f2d39a), light-dark(#c2729a, #f0b3cf));
+  background-size: 250% 100%;
+  -webkit-background-clip: text; background-clip: text; color: transparent;
+  animation: tornasol 14s ease-in-out infinite alternate;
+}
+@keyframes tornasol { from { background-position: 0% 50%; } to { background-position: 100% 50%; } }
+@media (prefers-reduced-motion: reduce) { .hero h1 .dim, .sec-head h2 .dim, .buy h2 .dim, h1 .dim { animation: none; } }
