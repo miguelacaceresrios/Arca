@@ -32,7 +32,7 @@
   <div class="pane" id="pane-sw" role="tabpanel">
   <p class="lead">{{if .Mine}}Los que ya tienes aparecen primero. {{end}}Lo pagas una vez y es tuyo. Funciona sin internet y guarda copia de tu información.</p>
   {{if or .Mine .Other}}
-  <div class="eds">{{range $i, $c := .Mine}}{{template "card" (dict "C" $c "Open" (eq $i 0) "Token" $.Token "Contact" $.Contact "Machine" $.Machine "Extras" $.Extras "Off" $.Off)}}{{end}}{{range $i, $c := .Other}}{{template "card" (dict "C" $c "Open" (and (not $.Mine) (eq $i 0)) "Token" $.Token "Contact" $.Contact "Machine" $.Machine "Extras" $.Extras "Off" $.Off)}}{{end}}</div>
+  <div class="eds">{{range $i, $c := .Mine}}{{template "card" (dict "C" $c "Open" (eq $i 0) "Token" $.Token "Contact" $.Contact "Machine" $.Machine "Extras" $.Extras "Off" (offFor $.Promo $c.ID))}}{{end}}{{range $i, $c := .Other}}{{template "card" (dict "C" $c "Open" (and (not $.Mine) (eq $i 0)) "Token" $.Token "Contact" $.Contact "Machine" $.Machine "Extras" $.Extras "Off" (offFor $.Promo $c.ID))}}{{end}}</div>
   {{else if .Scanned}}
   <div class="empty"><p>{{if .Mine}}Ya tienes todos los programas del catálogo.{{else}}Todavía no hay catálogo. Conéctate a internet o pon la memoria USB con la carpeta <b>ArcaPaquetes</b> y busca de nuevo en <a href="/ajustes">Ajustes</a>.{{end}}</p></div>
   {{end}}
@@ -107,7 +107,7 @@
                 {{if .Installed}}<form method="post" action="/abrir/{{.ID}}"><input type="hidden" name="t" value="{{$.Token}}"><button class="btn primary arrow">Abrir <i>{{template "arrow"}}</i></button></form>
                 {{else}}<form method="post" action="/instalar/{{.ID}}"><input type="hidden" name="t" value="{{$.Token}}"><button class="btn primary arrow">Instalar ahora <i>{{template "arrow"}}</i></button></form>{{end}}
               {{else}}
-                <div class="pr">{{$d := discounted .Price $.Off}}{{if $d}}<s>{{priceMain .Price}}</s><b>{{$d}}</b><span class="off">-{{$.Off}}%</span>{{else}}{{with .Price}}<b>{{priceMain .}}</b><small>{{priceSub .}}</small>{{else}}<b>Pago único</b><small>sin mensualidad</small>{{end}}{{if $.Off}}<span class="off">-{{$.Off}}%</span>{{end}}{{end}}</div>
+                {{$off := offFor $.Promo .ID}}<div class="pr">{{$d := discounted .Price $off}}{{if $d}}<s>{{priceMain .Price}}</s><b>{{$d}}</b><span class="off">-{{$off}}%</span>{{else}}{{with .Price}}<b>{{priceMain .}}</b><small>{{priceSub .}}</small>{{else}}<b>Pago único</b><small>sin mensualidad</small>{{end}}{{if $off}}<span class="off">-{{$off}}%</span>{{end}}{{end}}</div>
                 {{if and $.Contact $.Contact.WhatsApp}}<a class="btn primary arrow" href="{{wa $.Contact.WhatsApp .Name $.Machine}}" target="_blank" rel="noopener">Lo quiero <i>{{template "arrow"}}</i></a>{{else}}<a class="btn primary arrow" href="#adquirir">Lo quiero <i>{{template "arrow"}}</i></a>{{end}}
                 <p class="trust">Te respondemos por WhatsApp. Sin compromiso.</p>
               {{end}}
@@ -243,7 +243,7 @@
       <text class="pw-a" x="40" y="260" textLength="320" lengthAdjust="spacingAndGlyphs">MENOS</text>
       <text class="pw-b" x="40" y="348" textLength="320" lengthAdjust="spacingAndGlyphs">HOY</text>
       <rect class="pw-band" x="40" y="366" width="320" height="54"/>
-      <text class="pw-band-t" x="200" y="403" text-anchor="middle">{{if eq .DaysLeft 1}}¡ÚLTIMO DÍA!{{else if .DaysLeft}}¡QUEDAN {{.DaysLeft}} DÍAS!{{else if .UntilText}}HASTA EL {{upper .UntilText}}{{else}}POR TIEMPO LIMITADO{{end}}</text>
+      <text class="pw-band-t" x="200" y="403" text-anchor="middle">{{if eq .DaysLeft 1}}¡TERMINA HOY!{{else if .DaysLeft}}¡QUEDAN {{.DaysLeft}} DÍAS!{{else if .UntilText}}HASTA EL {{upper .UntilText}}{{else}}POR TIEMPO LIMITADO{{end}}</text>
     </g>
   </svg>
   <p class="sr-only">{{.Badge}} de descuento{{if .UntilText}} hasta el {{.UntilText}}{{end}}.</p>

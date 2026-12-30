@@ -42,7 +42,8 @@ type Catalog struct {
 	V         int      `json:"v"`
 	Published string   `json:"publicado"`
 	Contact   *Contact `json:"contacto,omitempty"`
-	Promo     *Promo   `json:"promo,omitempty"`
+	Promo     *Promo   `json:"promo,omitempty"`  // una sola oferta (lo que leen los Arca viejos)
+	Promos    []Promo  `json:"promos,omitempty"` // agenda: Arca muestra la primera que esté vigente hoy
 	Apps      []App    `json:"apps"`
 }
 
@@ -59,19 +60,61 @@ type Contact struct {
 // Promo es el espacio de oferta del inicio de Arca. Va en el catálogo firmado: se cambia o se
 // quita publicando el catálogo, sin sacar versión, y se oculta sola cuando pasa "hasta".
 type Promo struct {
-	Badge   string `json:"insignia"`             // corto, en grande: "-15%"
-	Title   string `json:"titulo"`               // "Descuento de lanzamiento"
-	Text    string `json:"texto"`                // una frase con la condición
-	Button  string `json:"boton,omitempty"`      // texto del botón; por defecto "Lo quiero"
-	Message string `json:"mensaje,omitempty"`    // mensaje de WhatsApp ya escrito
-	Until   string `json:"hasta,omitempty"`      // AAAA-MM-DD, último día; vacío = sin fecha
-	Percent int    `json:"porcentaje,omitempty"` // descuento sobre los programas pagos (1-90); 0 = no tacha precios
+	Badge   string   `json:"insignia"`             // corto, en grande: "-15%"
+	Title   string   `json:"titulo"`               // "Descuento de lanzamiento"
+	Text    string   `json:"texto"`                // una frase con la condición
+	Button  string   `json:"boton,omitempty"`      // texto del botón; por defecto "Lo quiero"
+	Message string   `json:"mensaje,omitempty"`    // mensaje de WhatsApp ya escrito
+	Until   string   `json:"hasta,omitempty"`      // AAAA-MM-DD, último día; vacío = sin fecha
+	Percent int      `json:"porcentaje,omitempty"` // descuento sobre los programas pagos (1-90); 0 = no tacha precios
+	From    string   `json:"desde,omitempty"`      // AAAA-MM-DD, primer día; vacío = desde ya
+	Apps    []string `json:"programas,omitempty"`  // ids a los que aplica el descuento; vacío = todos
+	Tag     string   `json:"clave,omitempty"`      // clave de campaña que va en el WhatsApp: "ENE27"
+}
+
+// For dice si el descuento aplica al programa id.
+func (p *Promo) For(id string) bool {
+	if p == nil || len(p.Apps) == 0 {
+		return p != nil
+	}
+	for _, a := range p.Apps {
+		if a == id {
+			return true
+		}
+	}
+	return false
+}
+
+// PromoAt es la oferta a mostrar en now: la primera vigente de la agenda o, si el catálogo no
+// trae agenda, la oferta suelta. nil si no hay ninguna.
+func (c *Catalog) PromoAt(now time.Time) *Promo {
+	if c == nil {
+		return nil
+	}
+	if len(c.Promos) == 0 {
+		if c.Promo.Active(now) {
+			return c.Promo
+		}
+		return nil
+	}
+	for i := range c.Promos {
+		if c.Promos[i].Active(now) {
+			return &c.Promos[i]
+		}
+	}
+	return nil
 }
 
 // Active dice si la promo se muestra hoy (hasta el final del día "hasta").
 func (p *Promo) Active(now time.Time) bool {
 	if p == nil {
 		return false
+	}
+	if p.From != "" {
+		start, err := time.ParseInLocation("2006-01-02", p.From, now.Location())
+		if err != nil || now.Before(start) {
+			return false
+		}
 	}
 	if p.Until == "" {
 		return true
@@ -166,6 +209,7 @@ var (
 	hashRe    = regexp.MustCompile(`^[0-9a-f]{64}$`)
 	waRe      = regexp.MustCompile(`^[1-9][0-9]{7,14}$`)
 	nequiRe   = regexp.MustCompile(`^3[0-9]{9}$`)
+	tagRe     = regexp.MustCompile(`^[A-Z0-9]+$`)
 	// Marcadores permitidos en los argumentos; Arca los reemplaza al abrir la app.
 	placeholderRe = regexp.MustCompile(`\{[^}]*\}`)
 )
@@ -197,7 +241,15 @@ func (c *Catalog) Validate() error {
 			return errors.New("contacto: nombre o forma de pago demasiado largos")
 		}
 	}
-	if p := c.Promo; p != nil {
+	all := c.Promos
+	if c.Promo != nil {
+		all = append([]Promo{*c.Promo}, all...)
+	}
+	if len(c.Promos) > 24 {
+		return errors.New("promos: máximo 24 ofertas en la agenda")
+	}
+	for i := range all {
+		p := &all[i]
 		if p.Badge == "" || p.Title == "" || p.Text == "" {
 			return errors.New("promo: faltan insignia, titulo o texto")
 		}
@@ -210,6 +262,23 @@ func (c *Catalog) Validate() error {
 		if p.Until != "" {
 			if _, err := time.Parse("2006-01-02", p.Until); err != nil {
 				return fmt.Errorf("promo: \"hasta\" va como AAAA-MM-DD, no %q", p.Until)
+			}
+		}
+		if p.From != "" {
+			from, err := time.Parse("2006-01-02", p.From)
+			if err != nil {
+				return fmt.Errorf("promo: \"desde\" va como AAAA-MM-DD, no %q", p.From)
+			}
+			if p.Until != "" && p.Until < p.From {
+				return fmt.Errorf("promo %q: termina (%s) antes de empezar (%s)", p.Title, p.Until, from.Format("2006-01-02"))
+			}
+		}
+		if p.Tag != "" && (len(p.Tag) > 16 || !tagRe.MatchString(p.Tag)) {
+			return fmt.Errorf("promo: clave en mayúsculas y números, no %q", p.Tag)
+		}
+		for _, a := range p.Apps {
+			if !idRe.MatchString(a) {
+				return fmt.Errorf("promo: programa inválido %q", a)
 			}
 		}
 	}

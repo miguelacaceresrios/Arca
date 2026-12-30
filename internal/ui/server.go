@@ -90,7 +90,7 @@ type Server struct {
 
 	mu        sync.Mutex
 	offers    map[string]offer
-	promo     *catalog.Promo   // oferta del inicio, del catálogo más reciente
+	promos    *catalog.Catalog // ofertas del inicio: las del catálogo más reciente
 	contact   *catalog.Contact // cómo comprar, del catálogo más reciente que lo traiga
 	sources   []sourceStatus
 	extraDir  string // carpeta elegida a mano
@@ -237,6 +237,13 @@ var funcs = template.FuncMap{
 	// discounted aplica el descuento al precio ("$1.500.000 · pago único" -> "$1.275.000").
 	// Vacío si el precio no trae un número o no hay descuento.
 	"discounted": discounted,
+	// offFor es el descuento de la promo para un programa: 0 si la promo es de otros.
+	"offFor": func(p *promoView, id string) int {
+		if p == nil || !p.For(id) {
+			return 0
+		}
+		return p.Percent
+	},
 	"first": func(n int, xs []string) []string {
 		if len(xs) > n {
 			return xs[:n]
@@ -494,7 +501,7 @@ func (s *Server) Refresh(ctx context.Context) {
 	offers := map[string]offer{}
 	var contact *catalog.Contact
 	var contactFrom string
-	var promo *catalog.Promo
+	var promo *catalog.Catalog
 	promoFrom, anyOK := "", false
 	var status []sourceStatus
 	for _, r := range results {
@@ -508,7 +515,7 @@ func (s *Server) Refresh(ctx context.Context) {
 			}
 			// La promo la decide el catálogo más reciente: si ese ya no la trae, se quita.
 			if !anyOK || r.cat.Published > promoFrom {
-				promo, promoFrom, anyOK = r.cat.Promo, r.cat.Published, true
+				promo, promoFrom, anyOK = r.cat, r.cat.Published, true
 			}
 			for _, a := range r.cat.Apps {
 				if _, ok := a.Package(); !ok {
@@ -534,7 +541,7 @@ func (s *Server) Refresh(ctx context.Context) {
 		s.contact = contact
 	}
 	if anyOK {
-		s.promo = promo
+		s.promos = promo
 	}
 	s.mu.Unlock()
 }
@@ -802,13 +809,10 @@ func (s *Server) home(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	s.mu.Lock()
-	promo, off := s.activePromo(), 0
-	if promo != nil {
-		off = promo.Percent
-	}
+	promo := s.activePromo()
 	data := map[string]any{"Mine": mine, "Other": other, "Sources": s.sources, "Scanning": s.scanning,
 		"Scanned": !s.scannedAt.IsZero(), "ExtraDir": s.extraDir, "Machine": s.cfg.Machine, "Contact": s.contact,
-		"Webs": webPlans, "Promo": promo, "Off": off, "Custom": customPlans, "Extras": softwareExtras, "Compare": compareRows}
+		"Webs": webPlans, "Promo": promo, "Custom": customPlans, "Extras": softwareExtras, "Compare": compareRows}
 	customer := ""
 	if ent, err := s.wallet.Entitlements(s.cfg.PublicKey, s.cfg.Machine, s.cfg.Now()); err == nil && len(ent.Valid) > 0 {
 		customer = ent.Valid[0].Customer
@@ -1141,15 +1145,19 @@ var meses = [...]string{"enero", "febrero", "marzo", "abril", "mayo", "junio", "
 // activePromo es la promo a mostrar hoy, o nil. Llamar con s.mu tomado.
 func (s *Server) activePromo() *promoView {
 	now := s.cfg.Now()
-	if !s.promo.Active(now) {
+	p := s.promos.PromoAt(now)
+	if p == nil {
 		return nil
 	}
-	v := &promoView{Promo: *s.promo}
+	v := &promoView{Promo: *p}
 	if v.Button == "" {
 		v.Button = "Lo quiero"
 	}
 	if v.Message == "" {
 		v.Message = "Hola, vi la promoción \"" + v.Title + "\" en Arca y la quiero."
+	}
+	if v.Tag != "" {
+		v.Message += " (" + v.Tag + ")"
 	}
 	if end, err := time.ParseInLocation("2006-01-02", v.Until, now.Location()); err == nil {
 		today := time.Date(now.Year(), now.Month(), now.Day(), 0, 0, 0, 0, now.Location())
